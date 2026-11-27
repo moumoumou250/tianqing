@@ -36,12 +36,13 @@ tianqing/
 │   ├── check_book30.py
 │   └── check_yongshen_vs_book.py
 ├── skills/                   # Agent Skill（按步认卦 / 编排）
-│   ├── 0-Orchestration/
 │   ├── 0-Board/              # 六爻进度看板（只标是否入库）
 │   ├── 1-Identify/           # 认卦：本卦、动爻、变卦
 │   ├── 2-Record/             # 落库 gua_record + 更新看板
 │   ├── 3-Yongshen/           # 用神 → 原 / 忌 / 仇
-│   └── 4-Strength/           # 原盘日月对世/用/原/忌
+│   ├── 4-List/               # 六爻月令、月建、日辰作用与旬空
+│   ├── 5-Dongyao/            # 动爻专项罗列（含变爻受日月、动×动、六神）
+│   └── 6-Influence/          # 综合分析（占位）
 ├── reference/增删卜易/        # 原文全文、分卷、书例切分（见下文）
 ├── output/                   # 认卦、看板、测试报告（Markdown/JSON）
 └── db.sqlite3                # 仅 DB_ENGINE=sqlite 时用（离线）
@@ -172,14 +173,15 @@ python database/push_remote.py --no-create-db
 
 | Skill | 作用 |
 | --- | --- |
-| `0-Orchestration` | 流程编排（占位，可扩展） |
 | `0-Board` | 六爻进度看板（只标是否已入库；内容在 gua_record_yao） |
 | `1-Identify` | 认卦；无冲突后调 `start_case` 开案 |
 | `2-Record` | 【CLI 后备】手写 `gua_record` / 看板 |
 | `3-Yongshen` | 【CLI 后备】改用神或补写原/忌/仇 |
-| `4-Strength` | 原盘月建/日辰对世、用、原、忌：旺衰破空与世用生克 |
+| `4-List` | 逐爻列出月令、月建、日辰作用与旬空（含日冲待核） |
+| `5-Dongyao` | 动爻专项罗列：日月对动爻与变爻、变爻反向、动×动、动对焦点、六神等附加属性 |
+| `6-Influence` | 【占位】综合分析：原忌有力无力、世用关系、应期 |
 
-认卦冲突写 `output/认卦_*.md`；无冲突执行 `start_case`（用神默认官鬼）生成 `record_id`、看板与 `session_*.json`；再跑 `4-Strength`（需月建日辰）。
+认卦冲突写 `output/认卦_*.md`；无冲突执行 `start_case`（用神默认官鬼）生成 `record_id`、看板与 `session_*.json`；再依次跑 `4-List`、`5-Dongyao`（需月建日辰）。
 
 ### 卦盘页（Django 实时读库）
 

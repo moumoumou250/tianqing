@@ -28,7 +28,7 @@ description: 从已有卦图辨认本卦、上下卦和动爻，由动爻推出�
 无冲突且已得本卦后：
 
 1. 解析出 **`hexagram_id`**（优先）或本卦全名、**动爻位次** / `move_mask`、推出的变卦（仅作对照）。
-2. **用神**：用户已指定则用之；未指定默认 **官鬼**（与 `start_case` 默认一致）。可附带所问。
+2. **用神**：用户已指定六亲则采用，未指定沿用开案默认官鬼。若用户或书例还明确指定了本卦主用神爻位，同时传 `--yongshen-position <1–6>` 和 `--yongshen-basis <取用依据>`。只有六亲时，开案记录为主用神待定。
 3. 执行开案（Agent 用 Shell；非交互加 `--yes`）：
 
 ```bash
@@ -44,7 +44,7 @@ python database/start_case.py -H <id> -m <位次> -Y <用神> --dry-run
 
 静卦：`-m 0`。CLI 退出码非 0 → 报告错误，不假装已开案。
 
-4. 成功后以 CLI 打印的 **`record_id`**、`output/看板_*.md`、`output/session_record*.json` 为后续唯一交接；不再跑 `2-Record` / `3-Yongshen`（除非 CLI 不可用改手写后备）。
+4. 成功后以 CLI 打印的 `record_id`、看板和 session 路径继续。六亲角色已落库，主用神读取 `gua_record.note` 中的 `yongshen_focus`。已有待定焦点、需要补取用依据或改选时，按 `3-Yongshen` 更新；CLI 不可用时走手写开案后备。
 
 已知 id、不问图时：跳过本 skill 读图步骤，直接调 `start_case`。
 

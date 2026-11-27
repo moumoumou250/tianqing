@@ -248,6 +248,7 @@ class CheckReport:
     move_mask: int = 0
     positions: list[int] = field(default_factory=list)
     yongshen: str = ""
+    yongshen_focus: dict = field(default_factory=dict)
     yuanshen: str = ""
     jishen: str = ""
     choushen: str = ""
@@ -293,12 +294,15 @@ def run_checks(
     positions: list[int],
     yongshen: str,
     question: str | None = None,
+    yongshen_position: int | None = None,
+    yongshen_basis: str | None = None,
 ) -> CheckReport:
     r = CheckReport(
         hexagram_id=hexagram_id,
         move_mask=move_mask,
         positions=positions,
         yongshen=yongshen,
+        yongshen_focus={"status": "pending", "relative": yongshen},
         question=question or None,
         backend=db.backend,
     )
@@ -410,6 +414,26 @@ def run_checks(
         }
         r.lines.append(entry)
 
+    basis = (yongshen_basis or "").strip()
+    if yongshen_position is None:
+        if basis:
+            r.fail("指定主用神依据时须同时提供爻位")
+    else:
+        focus = next((line for line in r.lines if line["position"] == yongshen_position), None)
+        if focus is None or focus["relative"] != yongshen:
+            r.fail(f"主用神爻位 {yongshen_position} 的六亲须为{yongshen}")
+        elif not basis:
+            r.fail("指定主用神爻位时须提供取用依据")
+        else:
+            r.yongshen_focus = {
+                "status": "confirmed",
+                "kind": "base",
+                "position": focus["position"],
+                "branch": focus["branch"],
+                "relative": focus["relative"],
+                "basis": basis,
+            }
+
     if move_mask:
         chg_rows = db.execute(
             f"SELECT position, base_stem, base_branch, base_element, base_relative, "
@@ -453,6 +477,7 @@ def persist(db: Db, report: CheckReport) -> int:
     note = (
         f"{tag}start_case: {report.base_name} mask={report.move_mask} 用={report.yongshen}"
         + (f" | {report.note_extra}" if report.note_extra else "")
+        + "\nyongshen_focus=" + json.dumps(report.yongshen_focus, ensure_ascii=False)
     )
 
     try:
@@ -512,7 +537,7 @@ def write_board(report: CheckReport, record_id: int) -> Path:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     prefix = f"{report.case_tag}_" if report.case_tag else ""
     path = OUTPUT_DIR / f"看板_{prefix}{report.base_name}_mask{report.move_mask}.md"
-    # 固定盘 + 属性列 ✓（Skill3 完成；日月列待 4-Strength）
+    # 固定盘与六亲角色已写入，月日由 4-List 填写。
     rows_md = []
     for pos in range(6, 0, -1):
         name = POS_NAMES[pos]
@@ -551,6 +576,7 @@ def write_session(report: CheckReport, record_id: int, board_path: Path) -> Path
         "move_mask": report.move_mask,
         "moving_positions": report.positions,
         "yongshen": report.yongshen,
+        "yongshen_focus": report.yongshen_focus,
         "yuanshen": report.yuanshen,
         "jishen": report.jishen,
         "choushen": report.choushen,
@@ -567,7 +593,7 @@ def write_session(report: CheckReport, record_id: int, board_path: Path) -> Path
         "created_at": datetime.now(timezone.utc).isoformat(),
         "ready": True,
         "pipeline_stop": "3-Yongshen",
-        "next_skills": ["4-Strength"],
+        "next_skills": ["4-List"],
         "done_skills": ["1-Identify(等效自检)", "2-Record", "3-Yongshen"],
     }
     prefix = f"{report.case_tag}_" if report.case_tag else ""
@@ -589,6 +615,11 @@ def print_report(report: CheckReport) -> None:
         f"用神体系：用={report.yongshen} 原={report.yuanshen} "
         f"忌={report.jishen} 仇={report.choushen} 闲={report.xianshen}"
     )
+    focus = report.yongshen_focus
+    if focus.get("status") == "confirmed":
+        print(f"主用神：{POS_NAMES[focus['position']]}{focus['branch']}，依据 {focus['basis']}")
+    elif focus.get("status") == "pending":
+        print("主用神爻位：待定")
     if report.question:
         print(f"所问：{report.question}")
     print("—— 六爻 ——")
@@ -665,6 +696,8 @@ def build_parser() -> argparse.ArgumentParser:
         default="官鬼",
         help="用神六亲（默认官鬼）",
     )
+    p.add_argument("--yongshen-position", type=int, choices=POS_NAMES, help="已选定的本卦主用神爻位，1为初爻、6为上爻")
+    p.add_argument("--yongshen-basis", help="主用神的取用依据，与 --yongshen-position 一起提供")
     p.add_argument("--question", "-q", default=None, help="所问（可选）")
     p.add_argument("--month", help="月建地支（可选）")
     p.add_argument("--day", help="日辰干支（可选，旬空需干支）")
@@ -716,6 +749,8 @@ def main(argv: list[str] | None = None) -> int:
             positions=positions,
             yongshen=yongshen,
             question=args.question,
+            yongshen_position=args.yongshen_position,
+            yongshen_basis=args.yongshen_basis,
         )
         report.month_branch = args.month or None
         report.day_ganzhi = args.day or None
