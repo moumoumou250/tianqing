@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<style>
+body{margin:0;font:16px/1.6 "Microsoft YaHei",sans-serif;background:#f6f3e9;color:#243b32}
+main{max-width:640px;margin:48px auto;padding:0 20px}
+h1{font-family:SimSun,serif;letter-spacing:.12em}
+a{color:#24483c}
+code{background:#e8ece4;padding:1px 6px;border-radius:4px}
+</style>
+</head>
+<body>
+<main>
+  <h1>{{ title }}</h1>
+  <p>六爻对照与判断表由 Django 从数据库读取，例如：</p>
+  <p><a href="{% url 'core:hexagram_view' 10 %}">/gua/10/</a>（book9 谒贵 · 山风蛊）</p>
+  <p class="muted">路由：<code>/gua/&lt;record_id&gt;/</code></p>
+</main>
+</body>
+</html>
