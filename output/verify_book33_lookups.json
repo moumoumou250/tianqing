@@ -1,0 +1,373 @@
+{
+  "case": "索引33 寅月己未日 坤之师 record_id=55",
+  "占头": {
+    "月建": "寅",
+    "日辰": "己未",
+    "校录": "原录已未→己未",
+    "旬空": "子丑"
+  },
+  "four_list": [
+    {
+      "爻": "上爻酉金",
+      "六亲与身份": "子孙 · 用神候选、世爻",
+      "月令": "休囚",
+      "月建": "月绝",
+      "日辰": "日生",
+      "旬空": "不空",
+      "motion": "静",
+      "heban": [],
+      "month_raw": {
+        "actor": "寅",
+        "target": "酉",
+        "actor_element": "木",
+        "target_element": "金",
+        "wuxing": "被克",
+        "same_branch": 0,
+        "chong": 0,
+        "he": 0,
+        "target_stage": "绝",
+        "xing": null
+      },
+      "day_raw": {
+        "actor": "未",
+        "target": "酉",
+        "actor_element": "土",
+        "target_element": "金",
+        "wuxing": "生",
+        "same_branch": 0,
+        "chong": 0,
+        "he": 0,
+        "target_stage": null,
+        "xing": null
+      }
+    },
+    {
+      "爻": "五爻亥水",
+      "六亲与身份": "妻财",
+      "月令": "休囚",
+      "月建": "月合",
+      "日辰": "日克",
+      "旬空": "不空",
+      "motion": "静",
+      "heban": [],
+      "month_raw": {
+        "actor": "寅",
+        "target": "亥",
+        "actor_element": "木",
+        "target_element": "水",
+        "wuxing": "被生",
+        "same_branch": 0,
+        "chong": 0,
+        "he": 1,
+        "target_stage": null,
+        "xing": null
+      },
+      "day_raw": {
+        "actor": "未",
+        "target": "亥",
+        "actor_element": "土",
+        "target_element": "水",
+        "wuxing": "克",
+        "same_branch": 0,
+        "chong": 0,
+        "he": 0,
+        "target_stage": null,
+        "xing": null
+      }
+    },
+    {
+      "爻": "四爻丑土",
+      "六亲与身份": "兄弟 · 元神",
+      "月令": "休囚",
+      "月建": "月克",
+      "日辰": "日比、日冲（静爻、定性待核、冲空）",
+      "旬空": "空",
+      "motion": "静",
+      "heban": [],
+      "month_raw": {
+        "actor": "寅",
+        "target": "丑",
+        "actor_element": "木",
+        "target_element": "土",
+        "wuxing": "克",
+        "same_branch": 0,
+        "chong": 0,
+        "he": 0,
+        "target_stage": null,
+        "xing": null
+      },
+      "day_raw": {
+        "actor": "未",
+        "target": "丑",
+        "actor_element": "土",
+        "target_element": "土",
+        "wuxing": "比和",
+        "same_branch": 0,
+        "chong": 1,
+        "he": 0,
+        "target_stage": null,
+        "xing": null
+      }
+    },
+    {
+      "爻": "三爻卯木",
+      "六亲与身份": "官鬼 · 仇神、应爻",
+      "月令": "旺",
+      "月建": "月比",
+      "日辰": "日墓",
+      "旬空": "不空",
+      "motion": "静",
+      "heban": [],
+      "month_raw": {
+        "actor": "寅",
+        "target": "卯",
+        "actor_element": "木",
+        "target_element": "木",
+        "wuxing": "比和",
+        "same_branch": 0,
+        "chong": 0,
+        "he": 0,
+        "target_stage": null,
+        "xing": null
+      },
+      "day_raw": {
+        "actor": "未",
+        "target": "卯",
+        "actor_element": "土",
+        "target_element": "木",
+        "wuxing": "被克",
+        "same_branch": 0,
+        "chong": 0,
+        "he": 0,
+        "target_stage": "墓",
+        "xing": null
+      }
+    },
+    {
+      "爻": "二爻巳火",
+      "六亲与身份": "父母 · 忌神",
+      "月令": "相",
+      "月建": "月生、月刑",
+      "日辰": "—",
+      "旬空": "不空",
+      "motion": "明动",
+      "heban": [],
+      "month_raw": {
+        "actor": "寅",
+        "target": "巳",
+        "actor_element": "木",
+        "target_element": "火",
+        "wuxing": "生",
+        "same_branch": 0,
+        "chong": 0,
+        "he": 0,
+        "target_stage": "长生",
+        "xing": "刑"
+      },
+      "day_raw": {
+        "actor": "未",
+        "target": "巳",
+        "actor_element": "土",
+        "target_element": "火",
+        "wuxing": "被生",
+        "same_branch": 0,
+        "chong": 0,
+        "he": 0,
+        "target_stage": null,
+        "xing": null
+      }
+    },
+    {
+      "爻": "初爻未土",
+      "六亲与身份": "兄弟 · 元神",
+      "月令": "休囚",
+      "月建": "月克",
+      "日辰": "临日",
+      "旬空": "不空",
+      "motion": "静",
+      "heban": [],
+      "month_raw": {
+        "actor": "寅",
+        "target": "未",
+        "actor_element": "木",
+        "target_element": "土",
+        "wuxing": "克",
+        "same_branch": 0,
+        "chong": 0,
+        "he": 0,
+        "target_stage": null,
+        "xing": null
+      },
+      "day_raw": {
+        "actor": "未",
+        "target": "未",
+        "actor_element": "土",
+        "target_element": "土",
+        "wuxing": "比和",
+        "same_branch": 1,
+        "chong": 0,
+        "he": 0,
+        "target_stage": null,
+        "xing": null
+      }
+    }
+  ],
+  "day_review": {
+    "四爻丑": {
+      "原始": "日冲（静爻、定性待核）+ 冲空",
+      "月令": "休囚",
+      "证据": "原文：未日冲动丑土，土动生金；寅月土休囚；丑值旬空",
+      "定性": "暗动（冲空）",
+      "出处": "索引33原文"
+    }
+  },
+  "table1": [
+    {
+      "动爻": "四爻丑土·兄弟",
+      "来源": "暗动",
+      "月令": "休囚",
+      "月建": "月克",
+      "日辰": "日比、日冲（静爻、定性待核、冲空）",
+      "旬空": "空"
+    },
+    {
+      "动爻": "二爻巳火·父母",
+      "来源": "明动",
+      "月令": "相",
+      "月建": "月生、月刑",
+      "日辰": "—",
+      "旬空": "不空"
+    }
+  ],
+  "table2": {
+    "动爻": "六二·巳火父母",
+    "变爻": "辰·土·兄弟",
+    "作用": "动生变",
+    "jin_tui": null,
+    "hua_stage": null,
+    "hua_chong": 0,
+    "hua_he": 0,
+    "line_fanfu": null
+  },
+  "table3": [
+    {
+      "actor": "二爻巳",
+      "target": "四爻丑",
+      "作用": "生、绝"
+    },
+    {
+      "actor": "四爻丑",
+      "target": "二爻巳",
+      "作用": "—"
+    }
+  ],
+  "table4": [
+    {
+      "动爻": "二爻巳",
+      "焦点": "世/用酉",
+      "作用": "克、长生"
+    },
+    {
+      "动爻": "四爻丑",
+      "焦点": "世/用酉",
+      "作用": "生、墓"
+    }
+  ],
+  "table5": {
+    "动爻": "二爻",
+    "变支": "辰",
+    "月建": "化月克",
+    "日辰": "化日比",
+    "旬空": "不空"
+  },
+  "gua_level": {
+    "冲合变化": "本卦六冲/变卦无",
+    "内外反伏": "—",
+    "卦变/卦反吟": "—",
+    "raw": {
+      "base_id": 2,
+      "base_name": "坤为地",
+      "changed_id": 7,
+      "changed_name": "地水师",
+      "moving_mask": "010000",
+      "moving_positions": "2",
+      "moving_count": 1,
+      "base_relation": "六冲",
+      "changed_relation": "无",
+      "relation_change": null,
+      "inner_fanfu": null,
+      "outer_fanfu": null,
+      "gua_change": null,
+      "move_mask": 2,
+      "l1": 0,
+      "l2": 1,
+      "l3": 0,
+      "l4": 0,
+      "l5": 0,
+      "l6": 0,
+      "inner_changed": 1,
+      "outer_changed": 0,
+      "gua_fanyin": null
+    }
+  },
+  "hidden": [],
+  "liushen": [
+    {
+      "position": 1,
+      "spirit": "螣蛇"
+    },
+    {
+      "position": 2,
+      "spirit": "白虎"
+    },
+    {
+      "position": 3,
+      "spirit": "玄武"
+    },
+    {
+      "position": 4,
+      "spirit": "青龙"
+    },
+    {
+      "position": 5,
+      "spirit": "朱雀"
+    },
+    {
+      "position": 6,
+      "spirit": "勾陈"
+    }
+  ],
+  "chou_you": {
+    "actor": "丑",
+    "target": "酉",
+    "actor_element": "土",
+    "target_element": "金",
+    "wuxing": "生",
+    "same_branch": 0,
+    "chong": 0,
+    "he": 0,
+    "target_stage": "墓",
+    "xing": null
+  },
+  "si_you": {
+    "actor": "巳",
+    "target": "酉",
+    "actor_element": "火",
+    "target_element": "金",
+    "wuxing": "克",
+    "same_branch": 0,
+    "chong": 0,
+    "he": 0,
+    "target_stage": "长生",
+    "xing": null
+  },
+  "gaps": [
+    "5-Dongyao / 表二：change_board、hexagram_change 主键列是 base_id（非 hexagram_id）；Skill 写「本卦 + move_mask」易按 hexagram_id 查而失败。",
+    "远程 MySQL（默认技能库）无视图 branch_interaction / change_board / hexagram_board / hexagram_change；按 Skill 字面查表会失败。本次用本地 gua.sql 载入的 SQLite 完成推导。",
+    "Skill 写 month_strength 的 strength；实际列名是 state。",
+    "Skill 常写 branch_interaction.sheng_ke；实际列名是 wuxing（生/克/比和/被生/被克）。",
+    "开案后主用神仍「待定」：上爻酉金是唯一明爻子孙，书例即取世爻酉金为用；3-Yongshen / start_case 未自动落到主用神，4-List 只能标「用神候选」，5 表四「用」锚点依赖人工或原文。",
+    "4-List 合绊规则触发面：本例无日月合，未练到合绊写法；需另例（动爻逢合）验证。",
+    "补充证据表：本例无「后来应日」类异时点；原文申时有救属应期，按 Skill 应进补充证据而非日辰栏——Skill 未强制把「应时」写入补充证据。"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "record_id": 55,
+  "case_tag": "book33",
+  "base_hexagram_id": 2,
+  "base_name": "坤为地",
+  "changed_hexagram_id": 7,
+  "changed_name": "地水师",
+  "move_mask": 2,
+  "moving_positions": [
+    2
+  ],
+  "yongshen": "子孙",
+  "yongshen_focus": {
+    "status": "pending",
+    "relative": "子孙"
+  },
+  "yuanshen": "兄弟",
+  "jishen": "父母",
+  "choushen": "官鬼",
+  "xianshen": "妻财",
+  "palace": "坤",
+  "palace_element": "土",
+  "shi_line": 6,
+  "ying_line": 3,
+  "month_branch": "寅",
+  "day_ganzhi": "己未",
+  "question": null,
+  "board_path": "E:/京房/tianqing/output/看板_book33_坤为地_mask2.md",
+  "backend": "mysql",
+  "created_at": "2026-11-27T01:56:51.893272+00:00",
+  "ready": true,
+  "pipeline_stop": "3-Yongshen",
+  "next_skills": [
+    "4-List"
+  ],
+  "done_skills": [
+    "1-Identify(等效自检)",
+    "2-Record",
+    "3-Yongshen"
+  ]
+}
