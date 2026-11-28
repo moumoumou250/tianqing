@@ -66,7 +66,8 @@ WHERE yongshen = ?;
 1. 更新文件头：`用神=` / `原=` / `忌=` / `仇=` / `闲=`，以及 `yongshen_focus=`。
 2. 按本卦六亲列重写各爻「属性（用/原/忌/仇）」：先清空再按用/原/忌/仇打标；闲神留空。
 3. 已有爻身份时，同轮更正为仅含「主用神」或「用神候选」或「—」，不把世应写入身份列。首次确定主用明爻可先登记「主用神」。
-4. 执行 `python -m database.board_progress finish "<看板路径>" 3`，按 0-Board 验收并同步 session。未定时在看板保留候选爻和取用障碍，可用 `--pending` 补说明。后续改选后重验，下游须按新焦点复核。
+4. 写入案目录 `judgments.json` 一条 `yongshen_focus`（target 写主用爻或候选，conclusion 为 `confirmed` / `pending`，basis_refs 同取用依据）。
+5. 执行 `python -m database.board_progress finish "<看板路径>" 3`，按 0-Board 验收并同步 session。未定时在看板保留候选爻和取用障碍，可用 `--pending` 补说明。后续改选后重验，下游须按新焦点复核。
 
 同一六亲多爻按本卦六亲同标。不写任何 SQL INSERT/UPDATE 到占测表。
 

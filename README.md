@@ -24,24 +24,28 @@ tianqing/
 │   └── core/index.html
 ├── database/                 # 固定盘与工具
 │   ├── gua.sql               # 固定盘、变卦、五行干支等
-│   ├── board_progress.py     # 验收逐步落盘，更新进度与 session 镜像
-│   └── start_case.py         # 开案自检 CLI（写完整看板 MD + session）
+│   ├── board_progress.py     # 验收逐步落盘（status / next / finish / revise），更新进度与 session 镜像
+│   └── start_case.py         # 开案自检 CLI（写完整看板 MD + session + 空 judgments.json）
 ├── tests/                    # 书例回归 / Skill 核对（见 tests/README.md）
 │   ├── run_book_to_skill3.py
 │   ├── check_book30.py
 │   └── check_yongshen_vs_book.py
 ├── skills/                   # Agent Skill（按步认卦 / 编排）
-│   ├── 0-Board/              # 六爻内容看板（MD 唯一存储）
+│   ├── 0-Board/              # 六爻内容看板（MD 唯一存储 + judgments.json + 验收 CLI 规范）
 │   ├── 1-Identify/           # 认卦：本卦、动爻、变卦
 │   ├── 2-Record/             # 【后备】手写完整看板 MD
 │   ├── 3-Yongshen/           # 用神 → 原 / 忌 / 仇（写看板）
 │   ├── 4-List/               # 月令、月建、日辰、旬空（写看板）
 │   ├── 5-Dongyao/            # 动爻、伏神、日冲等（写看板）
-│   └── 6-Influence/          # 综合证据、待核和结论（写看板）
+│   ├── 6-Influence/          # 综合证据、待核和结论（写附录 K）
+│   └── 7-report/             # 白话解读 HTML（只读；含证伪条件与免责声明）
+├── docs/                     # Skill 对比评审与优化方案
 ├── reference/增删卜易/        # 原文全文、分卷、书例切分（见下文）
-├── output/                   # 认卦；每案目录 时间戳_本卦_变卦/（看板.md + session.json）
+├── output/                   # 认卦；每案目录 时间戳_本卦_变卦/（看板.md + session.json + judgments.json）
 └── db.sqlite3                # Django 本地数据库
 ```
+
+全局流程约定（起卦校验、步骤门禁、续跑、更正、解读红线、交付核对）见 [`AGENTS.md`](AGENTS.md)。
 
 运行后还会出现 `logs/`、`media/`、`staticfiles/` 等目录（按需生成）。
 
@@ -134,24 +138,27 @@ python tests/check_book30.py
 
 | Skill | 作用 |
 | --- | --- |
-| `0-Board` | 看板 MD 唯一存储（主表 + 附录） |
+| `0-Board` | 看板 MD 唯一存储（主表 + 附录）+ judgments.json 结构化结论 + 验收 CLI |
 | `1-Identify` | 认卦；无冲突后调 `start_case` |
 | `2-Record` | 【后备】手写完整看板 MD |
 | `3-Yongshen` | 用神 / 原忌仇 → 看板 |
 | `4-List` | 月令、月建、日辰、旬空 → 看板 |
 | `5-Dongyao` | 动爻、伏神、日冲等 → 看板 |
-| `6-Influence` | 综合结论与依据 → 附录 K |
+| `6-Influence` | 综合结论与依据 → 附录 K（总断拆为方向／分层／证伪条件／回应所问） |
+| `7-report` | 白话解读 HTML；只读看板与 judgments，只断用神状态、不预言事项结局 |
 
-认卦冲突写 `output/认卦_*.md` 并停在认卦。无冲突后开案生成 `看板.md` 与 `session.json`。按看板进度执行 `3-Yongshen`、`4-List`、`5-Dongyao`、`6-Influence`。开案已核实主用爻及依据时，可从 `4-List` 开始。
+认卦冲突写 `output/认卦_*.md` 并停在认卦。无冲突后开案生成 `看板.md`、`session.json` 与空 `judgments.json`。按看板进度执行 `3-Yongshen`、`4-List`、`5-Dongyao`、`6-Influence`。开案已核实主用爻及依据时，可从 `4-List` 开始。
 
-每步先按对应 Skill 把实值、出处和待核项写进同一份看板，再执行验收。流程状态和下一步以看板为准，session 同步交接字段。上游重验后，下游已有结果标为「待复核」。
+每步先按对应 Skill 把实值、出处和待核项写进同一份看板，同步写 `judgments.json`，再执行验收。流程状态和下一步以看板为准，session 同步交接字段。上游重验后，下游已有结果标为「待复核」。
 
 ```bash
-python -m database.board_progress status "<看板路径>"
-python -m database.board_progress finish "<看板路径>" 4
+python -m database.board_progress status "<看板路径>"                    # 查进度
+python -m database.board_progress next "<看板路径>"                      # 下一步 skill、读写字段、上游待核
+python -m database.board_progress finish "<看板路径>" 4                  # 验收（校验看板 + judgments.json）
+python -m database.board_progress revise "<看板路径>" 4 --reason "日辰更正"  # 上游更正 → 下游置待复核
 ```
 
-`finish` 的末尾编号为本次完成的步骤（3–6）。可附 `--pending "待核原因"`。只有日支时照常记录日辰对爻，旬空待核。各步落点见 [`skills/0-Board/SKILL.md`](skills/0-Board/SKILL.md)。
+`finish` 的末尾编号为本次完成的步骤（3–6）。可附 `--pending "待核原因"`。只有日支时照常记录日辰对爻，旬空待核。各步落点与 judgments topic 见 [`skills/0-Board/SKILL.md`](skills/0-Board/SKILL.md)。
 
 ## 配置说明
 

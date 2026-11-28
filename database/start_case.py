@@ -573,7 +573,10 @@ BOARD_APPENDICES = """
 | 世用关系 |  |  |
 | 动爻接续 |  |  |
 | 应期 |  |  |
-| 总断 |  |  |
+| 总断·方向 |  |  |
+| 总断·分层 |  |  |
+| 总断·证伪条件 |  |  |
+| 总断·回应所问 |  |  |
 """.lstrip("\n")
 
 
@@ -697,6 +700,10 @@ def write_session(report: CheckReport, board_path: Path) -> Path:
         "storage": "board_md",
     }
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    # 结构化结论文件：开案为空数组，各步按 0-Board 的 topic 表追加（schema 见 0-Board）。
+    judgments_path = case_dir / "judgments.json"
+    if not judgments_path.exists():
+        judgments_path.write_text("[]\n", encoding="utf-8")
     return path
 
 

@@ -1,0 +1,58 @@
+{
+  "case_tag": null,
+  "case_dir": "E:/京房/tianqing/output/20261128-121754_天火同人_天山遁",
+  "base_hexagram_id": 13,
+  "base_name": "天火同人",
+  "changed_hexagram_id": 33,
+  "changed_name": "天山遁",
+  "move_mask": 1,
+  "moving_positions": [
+    1
+  ],
+  "yongshen": "官鬼",
+  "yongshen_focus": {
+    "status": "confirmed",
+    "relative": "官鬼",
+    "position": 3,
+    "kind": "base",
+    "branch": "亥",
+    "basis": "唯一官鬼明现持世"
+  },
+  "yuanshen": "妻财",
+  "jishen": "子孙",
+  "choushen": "兄弟",
+  "xianshen": "父母",
+  "palace": "离",
+  "palace_element": "火",
+  "shi_line": 3,
+  "ying_line": 6,
+  "month_branch": "亥",
+  "day_ganzhi": "丙午",
+  "day_branch": "午",
+  "source": "用户卦图",
+  "question": "事业",
+  "note_extra": null,
+  "board_path": "E:/京房/tianqing/output/20261128-121754_天火同人_天山遁/看板.md",
+  "backend": "sqlite",
+  "created_at": "2026-11-28T04:17:54.373163+00:00",
+  "ready": true,
+  "pipeline_stop": "6-Influence",
+  "next_skills": [],
+  "done_skills": [
+    "1-Identify",
+    "2-Record",
+    "3-Yongshen",
+    "4-List",
+    "5-Dongyao",
+    "6-Influence"
+  ],
+  "skill_status": {
+    "1-Identify": "已完成",
+    "2-Record": "已完成",
+    "3-Yongshen": "已完成",
+    "4-List": "已完成",
+    "5-Dongyao": "已完成",
+    "6-Influence": "已完成"
+  },
+  "storage": "board_md"
+}

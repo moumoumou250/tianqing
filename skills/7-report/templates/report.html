@@ -119,6 +119,17 @@ table.grid thead th{background:#edf0e7;color:#41564b;font-weight:bold;font-size:
 .shiyong-card .relation{display:inline-block;margin-bottom:8px;padding:2px 9px;border-radius:5px;background:var(--jade);color:#fffdf7;font-weight:700;font-size:13px}
 .shiyong-card ul{margin:0;padding-left:1.15em;font-size:14px;line-height:1.75}
 .shiyong-card p.takeaway{margin:8px 0 0;font-weight:700}
+/* ⑥ 总断与证伪 */
+.verdict-card{padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:#fffef9}
+.verdict-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.verdict-direction{padding:2px 10px;border-radius:6px;font-weight:700;font-size:14px;background:#eceee6;color:#4b5a51}
+.verdict-direction[data-d="吉"]{background:#dfeee4;color:#1f5138}
+.verdict-direction[data-d="凶"]{background:var(--rust-bg);color:#86341f}
+.verdict-direction[data-d="参半"]{background:#f5ebd6;color:#714b21}
+.verdict-response{font-weight:700}
+.falsifier{margin-top:10px;padding:10px 12px;border-left:3px solid var(--rust);background:#fdf6ee;border-radius:0 8px 8px 0;font-size:14px}
+.falsifier b{color:var(--rust)}
+.disclaimer-fixed{margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);font-size:12.5px}
 /* 术语小词典 */
 .glossary{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 16px;margin:0;padding:12px 14px;list-style:none;border:1px solid var(--line);border-radius:10px;background:#fffef9;font-size:13px}
 .glossary li{display:flex;gap:8px;align-items:baseline;min-width:0}
@@ -207,6 +218,13 @@ table.grid thead th{background:#edf0e7;color:#41564b;font-weight:bold;font-size:
         <div class="shiyong-card" id="shiyong-card"></div>
       </section>
 
+      <!-- ⑥ 总断与证伪 -->
+      <section class="block" aria-labelledby="s6-title">
+        <div class="block-head"><span class="rank">结论</span><h3 id="s6-title">⑥ 什么情况下这个判断不成立</h3></div>
+        <p class="block-lead">先给方向，再列每一层成立或不成立，最后说明出现什么情况这个判断就不成立。本页只断用神状态，不预言事情结局。</p>
+        <div class="verdict-card" id="verdict-card"></div>
+      </section>
+
       <!-- 术语小词典 -->
       <section class="block" aria-labelledby="glossary-title" id="glossary-block">
         <div class="block-head"><h3 id="glossary-title">术语小词典</h3><span class="sec-note">本卦用到的术语，对照白话</span></div>
@@ -214,13 +232,13 @@ table.grid thead th{background:#edf0e7;color:#41564b;font-weight:bold;font-size:
       </section>
 
       <p class="source" id="source"></p>
-      <p class="source" id="disclaimer"></p>
+      <p class="disclaimer-fixed" id="disclaimer"></p>
     </div>
   </article>
 </main>
 
 <script id="report-data" type="application/json">{
-  "_comment": "数据契约：question/month/day/primary 占头；chart 卦符；judgeTable 判断表（默认整表折叠）；sections 五节；glossary[{term,plain}] 术语小词典。lines/condition 可写字符串，或 {plain, raw}（白话为主、原文小字附后）。折叠规则：① 节 force 为「无力/有名无实」、④ 节 status_kind 为 unlikely 默认折叠，可选 minor:true/false 逐条覆盖。force 徽章：有力/旺/有气/成立=绿，无力/衰/偏弱/有名无实=赭，待核=灰。",
+  "_comment": "数据契约：question/month/day/primary 占头；chart 卦符；judgeTable 判断表（默认整表折叠）；sections 五节；verdict 总断与证伪{direction, layers[{name,condition,status,status_kind}], falsifier, response}；glossary[{term,plain}] 术语小词典。lines/condition 可写字符串，或 {plain, raw}（白话为主、原文小字附后）。折叠规则：① 节 force 为「无力/有名无实」、④ 节 status_kind 为 unlikely 默认折叠，可选 minor:true/false 逐条覆盖。force 徽章：有力/旺/有气/成立=绿，无力/衰/偏弱/有名无实=赭，待核=灰。解读范围：只断用神状态，不写事项结局；disclaimer 缺省时用模板内置免责声明。",
   "question": "事业卦中官鬼用神的旺衰与动变如何？",
   "month": "亥",
   "day": "丙午",
@@ -324,6 +342,15 @@ table.grid thead th{background:#edf0e7;color:#41564b;font-weight:bold;font-size:
       "takeaway": "你和事情的关键是一体、又正当季——这是本卦说用神旺的主要理由。"
     }
   },
+  "verdict": {
+    "direction": "吉",
+    "layers": [
+      {"name": "用神自身", "status": "成立", "status_kind": "met", "condition": {"plain": "用神正当季、有根，不轮空也没被冲垮。", "raw": "三爻亥水临月，旺；不空不破"}},
+      {"name": "对手能否伤到用神", "status": "不成立", "status_kind": "unlikely", "condition": {"plain": "对手不得时令又没动作，伤不到正当季的用神。", "raw": "忌神丑戌土月休而静，克而无力"}}
+    ],
+    "falsifier": "若出空后初爻卯木动而有力、克入忌神受生，或用神逢冲月破而无救应，则本断不成立。",
+    "response": "用神正当季、有根，对手伤不到它，帮手眼下虽弱但不影响用神自身有力。"
+  },
   "glossary": [
     {"term": "用神", "plain": "要看的对象、事情的关键"},
     {"term": "原神", "plain": "帮手"},
@@ -340,7 +367,7 @@ table.grid thead th{background:#edf0e7;color:#41564b;font-weight:bold;font-size:
     {"term": "有名无实", "plain": "说法在、力气不在，不算数"}
   ],
   "source": "示例数据：Jingfang-v5 reading-log 20261128-1030（本天火同人 · 变天山遁，亥月丙午日，move_mask=1）",
-  "disclaimer": "本页为白话解读版，按《增删卜易》体例的五级作用分析改写，仅供参考；应期与结局判断以看板总断为准。"
+  "disclaimer": "本页仅呈现卦盘结构与用神状态，不对所问事情作结果预言；内容按《增删卜易》体例的五级作用分析改写，仅供参考。"
 }
 </script>
 <script>
@@ -537,6 +564,31 @@ const isMinorYuanjichou = l => l.minor === true || (l.minor == null && l.status_
     ${s.takeaway ? `<p class="takeaway">${esc(s.takeaway)}</p>` : ""}`;
 })();
 
+/* ⑥ 总断与证伪 */
+(function renderVerdict() {
+  const card = byId("verdict-card");
+  const v = R.verdict || {};
+  const layers = v.layers || [];
+  if (!v.direction && !layers.length && !v.falsifier) {
+    card.innerHTML = `<div class="verdict-head"><span class="verdict-direction" data-d="待核">待核</span><span class="muted">总断尚未入表。</span></div>`;
+    return;
+  }
+  const direction = v.direction || "待核";
+  const list = layers.length ? `<ul class="layers">${layers.map((l, i) => {
+    const minor = l.minor === true || (l.minor == null && l.status_kind === "unlikely");
+    const body = minor
+      ? `<button type="button" class="layer-toggle" data-collapse-toggle aria-expanded="false" aria-controls="verdict-layer-${i}" aria-label="${esc(l.name)}，${esc(l.status || "待核")}，点击展开条件">
+          <strong>${esc(l.name)}</strong><span class="chev" aria-hidden="true"></span><span class="toggle-hint" data-open="展开条件" data-close="收起条件">展开条件</span>
+        </button><span class="layer-condition" id="verdict-layer-${i}" hidden>${condHtml(l.condition)}</span>`
+      : `<strong>${esc(l.name)}</strong><span class="layer-condition" id="verdict-layer-${i}">${condHtml(l.condition)}</span>`;
+    return `<li${minor ? ' class="minor" data-collapsible' : ""}><span class="layer-status ${esc(l.status_kind || "")}">${esc(l.status || "待核")}</span><div>${body}</div></li>`;
+  }).join("")}</ul>` : `<p class="muted">分层待核。</p>`;
+  card.innerHTML = `
+    <div class="verdict-head"><span class="verdict-direction" data-d="${esc(direction)}">${esc(direction)}</span><span class="verdict-response">${esc(v.response || "回应所问待核")}</span></div>
+    ${list}
+    ${v.falsifier ? `<p class="falsifier"><b>证伪条件：</b>${esc(v.falsifier)}</p>` : `<p class="falsifier"><b>证伪条件：</b><span class="muted">待核</span></p>`}`;
+})();
+
 /* 术语小词典 */
 (function renderGlossary() {
   const block = byId("glossary-block");
@@ -550,7 +602,9 @@ const isMinorYuanjichou = l => l.minor === true || (l.minor == null && l.status_
 bindCollapse(document);
 
 byId("source").textContent = R.source || "";
-byId("disclaimer").textContent = R.disclaimer || "";
+/* 免责声明固定展示：数据缺省时用内置文案，不得为空 */
+const DEFAULT_DISCLAIMER = "本页仅呈现卦盘结构与用神状态，不对所问事情作结果预言；仅供参考。";
+byId("disclaimer").textContent = (R.disclaimer || "").trim() || DEFAULT_DISCLAIMER;
 </script>
 </body>
 </html>

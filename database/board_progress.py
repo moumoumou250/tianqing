@@ -6,12 +6,45 @@ import json
 import re
 import sys
 from contextlib import closing
+from datetime import datetime
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 
 SKILLS = ("1-Identify", "2-Record", "3-Yongshen", "4-List", "5-Dongyao", "6-Influence")
 DONE, PENDING, NEW, STALE = "已完成", "有待核", "未执行", "待复核"
+K_ROWS_BASE = ['主用神与旺衰', '月破与日破', '本位动变与进退', '三合局', '整卦六合与六冲', '飞神与伏神',
+               '原神有力无力', '忌神有力无力', '世用关系', '动爻接续', '应期']
+K_LABELS = K_ROWS_BASE + ['总断·方向', '总断·分层', '总断·证伪条件', '总断·回应所问']
+K_LABELS_LEGACY = K_ROWS_BASE + ['总断']  # 旧板单行总断，可读可验，但不强制拆分
+
+# `next` 下发的步骤指引：本步读什么、写什么（与 skills/0-Board 落点表一致）。
+STEP_GUIDE = {
+    3: {"skill": "skills/3-Yongshen/SKILL.md",
+        "reads": ["占头 用神／yongshen_focus", "主表 六亲、属性、爻身份"],
+        "writes": ["占头 用／原／忌／仇／闲、yongshen_focus", "主表 属性、爻身份", "judgments.json: yongshen_focus"]},
+    4: {"skill": "skills/4-List/SKILL.md",
+        "reads": ["占头 月建／日辰／move_mask／yongshen_focus", "主表 地支五行、六亲、属性、世应、动静"],
+        "writes": ["占头 月建／日辰／占次出处", "主表 月令旺衰、爻身份、月建影响、日辰影响、旬空", "附录 A、B", "judgments.json: month_day"]},
+    5: {"skill": "skills/5-Dongyao/SKILL.md",
+        "reads": ["占头", "主表 日月旬空各列", "附录 A、B"],
+        "writes": ["主表 暗动、伏神、日辰影响（日冲段）、冲合·墓绝", "附录 C–J、L", "占头 yongshen_focus（伏神定用）", "judgments.json: richong／fushen／dongyao"]},
+    6: {"skill": "skills/6-Influence/SKILL.md",
+        "reads": ["主表（只读）", "附录 A–J、L（只读）", "上游待核原因"],
+        "writes": ["附录 K（十五行）", "judgments.json: yuan／ji／chou／shiyong／zongduan"]},
+    7: {"skill": "skills/7-report/SKILL.md",
+        "reads": ["占头", "主表全列", "附录 C–L", "judgments.json（优先）"],
+        "writes": ["案目录 report.html（不改看板、不改进度）"]},
+}
+# 各步 finish 时 judgments.json 必须含有的 topic（同 step 同 topic 至少一条）。
+REQUIRED_JUDGMENTS = {
+    3: ("yongshen_focus",),
+    4: ("month_day",),
+    5: ("richong", "fushen", "dongyao"),
+    6: ("yuan", "ji", "chou", "shiyong", "zongduan"),
+}
+JUDGMENT_STATUSES = {"accepted", "pending"}
+VERDICT_DIRECTIONS = ("吉", "凶", "参半", "待核")
 PROGRESS_TITLE = "## 流程进度"
 DAY_REVIEW_APPENDIX = """
 ## 附录 L · 日冲复核
@@ -391,12 +424,24 @@ def check_step(board: Board, step: int) -> tuple[list[str], dict]:
         if step == 5:
             return focus_reasons + day_reasons + motion_reasons, calendar
         rows = board.appendix("K", allow_empty=False)
-        labels = ['主用神与旺衰', '月破与日破', '本位动变与进退', '三合局', '整卦六合与六冲', '飞神与伏神', '原神有力无力', '忌神有力无力', '世用关系', '动爻接续', '应期', '总断']
-        require([row[0] for row in rows] == labels, "附录 K 须按最新看板模板逐项填写十二项结论")
+        seen = [row[0] for row in rows]
+        require(seen in {K_LABELS, K_LABELS_LEGACY},
+                "附录 K 须按看板模板逐项填写（总断拆为方向／分层／证伪条件／回应所问四行）")
         require(all(len(row) == 3 and row[1] != "—" and row[2] != "—" for row in rows),
                 "附录 K 每项须写结论及依据，不适用须说明原因")
-        if focus_reasons or board.values.get("所问", "—") == "—":
-            require(rows[-1][1].startswith("待核"), "所问或主用神未定时，总断须写明待核原因")
+        undecided = focus_reasons or board.values.get("所问", "—") == "—"
+        if seen == K_LABELS_LEGACY:
+            if undecided:
+                require(rows[-1][1].startswith("待核"), "所问或主用神未定时，总断须写明待核原因")
+        else:
+            direction, layers, falsifier, _ = rows[-4:]
+            require(direction[1].startswith(VERDICT_DIRECTIONS), "总断·方向须以 吉／凶／参半／待核 开头")
+            require(layers[1].strip(), "总断·分层须逐层写名称、条件、状态与依据")
+            falsifier_len = len(falsifier[1].strip())
+            require(10 <= falsifier_len <= 120 and falsifier[1].strip() != "无",
+                    f"总断·证伪条件须为 10–120 字且不得写「无」（当前 {falsifier_len} 字）")
+            if undecided:
+                require(direction[1].startswith("待核"), "所问或主用神未定时，总断·方向须写明待核原因")
         return [label + "待核" for label, result, reason in rows if "待核" in result or "待核" in reason], calendar
 
 
@@ -410,12 +455,14 @@ def replace_text(path: Path, content: str) -> None:
         temp.unlink(missing_ok=True)
 
 
-def write_progress(board: Board, step: int, pending: str | None) -> None:
+def write_progress(board: Board, step: int, pending: str | None, *, skip_judgments: bool = False) -> None:
     progress = board.progress()
     skill = SKILLS[step - 1]
     require(all(progress[name][0] in {DONE, PENDING} for name in SKILLS[:step - 1]),
             f"先按顺序验收 {skill} 的前序步骤")
     reasons, calendar = check_step(board, step)
+    if not skip_judgments:
+        reasons += check_judgments(board, step)
     if pending and pending.strip():
         reasons.append(pending.strip())
     progress[skill] = (PENDING, "；".join(reasons)) if reasons else (DONE, "本步字段与证据已入表")
@@ -425,6 +472,15 @@ def write_progress(board: Board, step: int, pending: str | None) -> None:
     if step == 5 and progress[SKILLS[2]][0] == PENDING and board.focus.get("kind") == "hidden":
         progress[SKILLS[2]] = (DONE, "5-Dongyao 已核实伏藏主用神，依据见占头及附录 C")
 
+    extra = {}
+    if step >= 4:
+        extra = {"day_branch": calendar.get("branch"),
+                 "day_ganzhi": board.values.get("日辰") if calendar.get("stem") else None}
+    persist(board, progress, extra)
+
+
+def persist(board: Board, progress: dict[str, tuple[str, str]], extra: dict) -> None:
+    """原子写回看板进度区与 session 镜像；extra 为本步额外要镜像进 session 的字段。"""
     session_path = board.path.with_name("session.json")
     session = json.loads(session_path.read_text(encoding="utf-8-sig")) if session_path.is_file() else {}
     session.update(session_progress(progress))
@@ -439,9 +495,7 @@ def write_progress(board: Board, step: int, pending: str | None) -> None:
                        "question": "所问", "note_extra": "补充说明", "case_tag": "case"}.items():
         if label in board.values:
             session[key] = board.values[label] if board.values[label] != "—" else None
-    if step >= 4:
-        session["day_branch"] = calendar.get("branch")
-        session["day_ganzhi"] = board.values.get("日辰") if calendar.get("stem") else None
+    session.update(extra)
 
     require(board.path.read_text(encoding="utf-8-sig") == board.original, "看板已被同时修改，请重新读取并验收")
     replace_text(board.path, board.text_with_progress(progress))
@@ -449,15 +503,100 @@ def write_progress(board: Board, step: int, pending: str | None) -> None:
     print(progress_section(progress))
 
 
+# ---- judgments.json：各步结构化结论的必填校验 ----
+
+def load_judgments(board: Board) -> list[dict]:
+    path = board.path.with_name("judgments.json")
+    if not path.is_file():
+        return []
+    data = json.loads(path.read_text(encoding="utf-8-sig"))
+    require(isinstance(data, list), "judgments.json 须为 JSON 数组")
+    require(all(isinstance(e, dict) for e in data), "judgments.json 每条须为对象")
+    return data
+
+
+def check_judgments(board: Board, step: int) -> list[str]:
+    """缺必填 topic 或字段不合法 → 抛 ValueError；合法时把 pending 条目转成待核原因。"""
+    entries = load_judgments(board)
+    reasons = []
+    for topic in REQUIRED_JUDGMENTS[step]:
+        mine = [e for e in entries if e.get("step") == step and e.get("topic") == topic]
+        require(mine, f"judgments.json 缺第 {step} 步的「{topic}」条目（schema 见 0-Board）")
+        for e in mine:
+            require(e.get("status") in JUDGMENT_STATUSES, f"judgments {topic}：status 须为 accepted／pending")
+            for key in ("target", "conclusion", "basis_refs"):
+                require(key in e, f"judgments {topic}：缺字段 {key}")
+            require(isinstance(e["basis_refs"], list), f"judgments {topic}：basis_refs 须为数组")
+            if topic == "zongduan":
+                v = e["conclusion"]
+                require(isinstance(v, dict) and {"direction", "layers", "falsifier", "response"} <= set(v),
+                        "judgments zongduan：conclusion 须含 direction／layers／falsifier／response")
+                require(str(v["direction"]).startswith(VERDICT_DIRECTIONS), "judgments zongduan：direction 须以 吉／凶／参半／待核 开头")
+                require(isinstance(v["layers"], list) and v["layers"], "judgments zongduan：layers 至少一层")
+                require(10 <= len(str(v["falsifier"]).strip()) <= 120, "judgments zongduan：falsifier 须为 10–120 字")
+            if e["status"] == "pending":
+                reasons.append(f"{topic}·{e['target']} 待核")
+    return reasons
+
+
+# ---- next / revise ----
+
+def next_guide(board: Board) -> dict:
+    progress = board.progress()
+    todo = [name for name in SKILLS[2:] if progress[name][0] in {NEW, STALE}]
+    if todo:
+        step = SKILLS.index(todo[0]) + 1
+        state = progress[todo[0]][0]
+    else:
+        step, state = 7, "待执行"
+    guide = STEP_GUIDE[step]
+    return {
+        "next_step": step,
+        "skill": guide["skill"],
+        "status": state,
+        "reads": guide["reads"],
+        "writes": guide["writes"],
+        "pending_from_upstream": [f"{name}：{reason}" for name, (status, reason) in progress.items() if status == PENDING and reason],
+        "stale_from_upstream": [f"{name}：{reason}" for name, (status, reason) in progress.items() if status == STALE and reason],
+    }
+
+
+def revise(board: Board, step: int, reason: str | None) -> list[str]:
+    progress = board.progress()
+    skill = SKILLS[step - 1]
+    require(progress[skill][0] != NEW, f"{skill} 尚未验收，无需标记下游；直接修改后按顺序验收即可")
+    note = f"{skill} 已更正：{reason.strip()}" if reason and reason.strip() else f"{skill} 已更正，复核本步证据后再使用"
+    affected = []
+    for name in SKILLS[step:]:
+        if progress[name][0] != NEW:
+            progress[name] = (STALE, note)
+            affected.append(name)
+    fields = sorted({f for name in affected for f in STEP_GUIDE[SKILLS.index(name) + 1]["writes"]})
+    log = []
+    session_path = board.path.with_name("session.json")
+    if session_path.is_file():
+        log = json.loads(session_path.read_text(encoding="utf-8-sig")).get("revise_log", [])
+    log.append({"step": step, "reason": reason or "", "affected": affected,
+                "at": datetime.now().astimezone().isoformat(timespec="seconds")})
+    persist(board, progress, {"revise_log": log})
+    return fields
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="读取或验收天青看板。先按 Skill 写入 Markdown，再验收并更新流程进度。")
-    parser.add_argument("action", choices=("status", "finish"))
+    parser = argparse.ArgumentParser(
+        description="读取或验收天青看板。status 查进度；next 下发下一步指引；finish 验收并更新进度；revise 上游更正后把下游置待复核。")
+    parser.add_argument("action", choices=("status", "next", "finish", "revise"))
     parser.add_argument("board", type=Path, help="看板路径或个案目录")
-    parser.add_argument("step", type=int, nargs="?", choices=range(3, 7), help="要验收的 Skill 编号")
-    parser.add_argument("--pending", help="已录证据之外仍需交下游的待核原因")
+    parser.add_argument("step", type=int, nargs="?", choices=range(3, 7), help="finish／revise：要处理的 Skill 编号")
+    parser.add_argument("--pending", help="finish：已录证据之外仍需交下游的待核原因")
+    parser.add_argument("--reason", help="revise：上游更正说明")
+    parser.add_argument("--skip-judgments", action="store_true",
+                        help="finish：跳过 judgments.json 校验（仅 CLI 确认无法补写时使用，并在 --pending 注明）")
     args = parser.parse_args(argv)
-    if args.action == "finish" and args.step is None:
-        parser.error("finish 须提供 Skill 编号")
+    if args.action in {"finish", "revise"} and args.step is None:
+        parser.error(f"{args.action} 须提供 Skill 编号")
+    if args.action == "revise" and not (args.reason or "").strip():
+        parser.error("revise 须用 --reason 提供更正说明")
     path = args.board.resolve()
     if path.is_dir():
         path /= "看板.md"
@@ -465,8 +604,14 @@ def main(argv: list[str] | None = None) -> int:
         board = Board(path)
         if args.action == "status":
             print(progress_section(board.progress()))
+        elif args.action == "next":
+            print(json.dumps(next_guide(board), ensure_ascii=False, indent=2))
+        elif args.action == "revise":
+            fields = revise(board, args.step, args.reason)
+            print("受影响字段：" + ("、".join(fields) if fields else "无（下游尚未验收）"))
+            print(f"下一步：python -m database.board_progress next \"{path}\"")
         else:
-            write_progress(board, args.step, args.pending)
+            write_progress(board, args.step, args.pending, skip_judgments=args.skip_judgments)
     except (KeyError, ValueError, OSError, RuntimeError) as error:
         print(f"看板验收失败：{error}", file=sys.stderr)
         return 1
