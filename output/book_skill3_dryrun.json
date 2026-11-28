@@ -1,0 +1,1819 @@
+{
+  "pipeline_stop": "3-Yongshen",
+  "dry_run": true,
+  "total": 53,
+  "ok": 53,
+  "fail": 0,
+  "results": [
+    {
+      "id": 1,
+      "q": "占父近病",
+      "base": "乾为天",
+      "label": "风天小畜",
+      "mask": 8,
+      "mv": [
+        4
+      ],
+      "month": "辰",
+      "day": "戊申",
+      "day_ganzhi_written": "戊申",
+      "focus": {
+        "ok": true,
+        "relative": "父母",
+        "position": 3,
+        "branch": "辰",
+        "element": "土",
+        "shi_ying": "应",
+        "reason": "父病取父母；两现择第3爻辰",
+        "hidden": false
+      },
+      "roles": {
+        "用": "父母",
+        "原": "官鬼",
+        "忌": "妻财",
+        "仇": "子孙",
+        "闲": "兄弟"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 2,
+      "q": "求财",
+      "base": "兑为泽",
+      "label": "雷水解",
+      "mask": 17,
+      "mv": [
+        1,
+        5
+      ],
+      "month": "酉",
+      "day": "辛亥",
+      "day_ganzhi_written": "辛亥",
+      "focus": {
+        "ok": true,
+        "relative": "妻财",
+        "position": 2,
+        "branch": "卯",
+        "element": "木",
+        "shi_ying": "",
+        "reason": "求财/货物取妻财",
+        "hidden": false
+      },
+      "roles": {
+        "用": "妻财",
+        "原": "子孙",
+        "忌": "兄弟",
+        "仇": "父母",
+        "闲": "官鬼"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 3,
+      "q": "自占病",
+      "base": "泽风大过",
+      "label": "火风鼎",
+      "mask": 48,
+      "mv": [
+        5,
+        6
+      ],
+      "month": "巳",
+      "day": "乙未",
+      "day_ganzhi_written": "乙未",
+      "focus": {
+        "ok": true,
+        "relative": "父母",
+        "position": 4,
+        "branch": "亥",
+        "element": "水",
+        "shi_ying": "世",
+        "reason": "自占/本人处境看世 → 世为父母",
+        "hidden": false
+      },
+      "roles": {
+        "用": "父母",
+        "原": "官鬼",
+        "忌": "妻财",
+        "仇": "子孙",
+        "闲": "兄弟"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 4,
+      "q": "弟占兄已得重罪能救否",
+      "base": "地雷复",
+      "label": "震为雷",
+      "mask": 8,
+      "mv": [
+        4
+      ],
+      "month": "卯",
+      "day": "己卯",
+      "day_ganzhi_written": "己卯",
+      "focus": {
+        "ok": true,
+        "relative": "兄弟",
+        "position": 4,
+        "branch": "丑",
+        "element": "土",
+        "shi_ying": "应",
+        "reason": "兄弟同辈取兄弟；两现择第4爻丑",
+        "hidden": false
+      },
+      "roles": {
+        "用": "兄弟",
+        "原": "父母",
+        "忌": "官鬼",
+        "仇": "妻财",
+        "闲": "子孙"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 5,
+      "q": "占父官事已拟重罪",
+      "base": "泽地萃",
+      "label": "天火同人",
+      "mask": 37,
+      "mv": [
+        1,
+        3,
+        6
+      ],
+      "month": "卯",
+      "day": "戊寅",
+      "day_ganzhi_written": "戊寅",
+      "focus": {
+        "ok": true,
+        "relative": "父母",
+        "position": 1,
+        "branch": "未",
+        "element": "土",
+        "shi_ying": "",
+        "reason": "尊长/文书/房屋取父母；两现择第1爻未",
+        "hidden": false
+      },
+      "roles": {
+        "用": "父母",
+        "原": "官鬼",
+        "忌": "妻财",
+        "仇": "子孙",
+        "闲": "兄弟"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 6,
+      "q": "同日妹占兄官事",
+      "base": "天地否",
+      "label": "天水讼",
+      "mask": 2,
+      "mv": [
+        2
+      ],
+      "month": "卯",
+      "day": "戊寅",
+      "day_ganzhi_written": "戊寅",
+      "focus": {
+        "ok": true,
+        "relative": "兄弟",
+        "position": 5,
+        "branch": "申",
+        "element": "金",
+        "shi_ying": "",
+        "reason": "兄弟病/讼取兄弟",
+        "hidden": false
+      },
+      "roles": {
+        "用": "兄弟",
+        "原": "父母",
+        "忌": "官鬼",
+        "仇": "妻财",
+        "闲": "子孙"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 7,
+      "q": "弟病临危",
+      "base": "水火既济",
+      "label": "泽火革",
+      "mask": 8,
+      "mv": [
+        4
+      ],
+      "month": "辰",
+      "day": "丙申",
+      "day_ganzhi_written": "丙申",
+      "focus": {
+        "ok": true,
+        "relative": "兄弟",
+        "position": 3,
+        "branch": "亥",
+        "element": "水",
+        "shi_ying": "世",
+        "reason": "兄弟病/讼取兄弟；两现择第3爻亥",
+        "hidden": false
+      },
+      "roles": {
+        "用": "兄弟",
+        "原": "父母",
+        "忌": "官鬼",
+        "仇": "妻财",
+        "闲": "子孙"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 8,
+      "q": "求财",
+      "base": "火天大有",
+      "label": "火天大有",
+      "mask": 0,
+      "mv": [],
+      "month": "寅",
+      "day": "庚戌",
+      "day_ganzhi_written": "庚戌",
+      "focus": {
+        "ok": true,
+        "relative": "妻财",
+        "position": 2,
+        "branch": "寅",
+        "element": "木",
+        "shi_ying": "",
+        "reason": "求财/货物取妻财",
+        "hidden": false
+      },
+      "roles": {
+        "用": "妻财",
+        "原": "子孙",
+        "忌": "兄弟",
+        "仇": "父母",
+        "闲": "官鬼"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 9,
+      "q": "谒贵",
+      "base": "山风蛊",
+      "label": "山水蒙",
+      "mask": 4,
+      "mv": [
+        3
+      ],
+      "month": "酉",
+      "day": "丙寅",
+      "day_ganzhi_written": "丙寅",
+      "focus": {
+        "ok": true,
+        "relative": "官鬼",
+        "position": 3,
+        "branch": "酉",
+        "element": "金",
+        "shi_ying": "世",
+        "reason": "功名官府类取官鬼",
+        "hidden": false
+      },
+      "roles": {
+        "用": "官鬼",
+        "原": "妻财",
+        "忌": "子孙",
+        "仇": "兄弟",
+        "闲": "父母"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 10,
+      "q": "升迁",
+      "base": "艮为山",
+      "label": "山雷颐",
+      "mask": 5,
+      "mv": [
+        1,
+        3
+      ],
+      "month": "寅",
+      "day": "丙申",
+      "day_ganzhi_written": "丙申",
+      "focus": {
+        "ok": true,
+        "relative": "官鬼",
+        "position": 6,
+        "branch": "寅",
+        "element": "木",
+        "shi_ying": "世",
+        "reason": "功名官府取官鬼",
+        "hidden": false
+      },
+      "roles": {
+        "用": "官鬼",
+        "原": "妻财",
+        "忌": "子孙",
+        "仇": "兄弟",
+        "闲": "父母"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 11,
+      "q": "弟被讼吉凶",
+      "base": "泽水困",
+      "label": "雷风恒",
+      "mask": 20,
+      "mv": [
+        3,
+        5
+      ],
+      "month": "午",
+      "day": "丁未",
+      "day_ganzhi_written": "丁未",
+      "focus": {
+        "ok": true,
+        "relative": "兄弟",
+        "position": 5,
+        "branch": "酉",
+        "element": "金",
+        "shi_ying": "",
+        "reason": "兄弟病/讼取兄弟",
+        "hidden": false
+      },
+      "roles": {
+        "用": "兄弟",
+        "原": "父母",
+        "忌": "官鬼",
+        "仇": "妻财",
+        "闲": "子孙"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 12,
+      "q": "开铺面",
+      "base": "艮为山",
+      "label": "地火明夷",
+      "mask": 33,
+      "mv": [
+        1,
+        6
+      ],
+      "month": "寅",
+      "day": "丁酉",
+      "day_ganzhi_written": "丁酉",
+      "focus": {
+        "ok": true,
+        "relative": "官鬼",
+        "position": 6,
+        "branch": "寅",
+        "element": "木",
+        "shi_ying": "世",
+        "reason": "自占/本人处境看世 → 世为官鬼",
+        "hidden": false
+      },
+      "roles": {
+        "用": "官鬼",
+        "原": "妻财",
+        "忌": "子孙",
+        "仇": "兄弟",
+        "闲": "父母"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 13,
+      "q": "妹临产",
+      "base": "火地晋",
+      "label": "火地晋",
+      "mask": 0,
+      "mv": [],
+      "month": "午",
+      "day": "戊辰",
+      "day_ganzhi_written": "戊辰",
+      "focus": {
+        "ok": true,
+        "relative": "子孙",
+        "position": null,
+        "branch": null,
+        "reason": "子女/医药/福德取子孙；本卦明爻无子孙（可能伏藏，Skill3 仍按六亲打标）",
+        "hidden": true
+      },
+      "roles": {
+        "用": "子孙",
+        "原": "兄弟",
+        "忌": "父母",
+        "仇": "官鬼",
+        "闲": "妻财"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 14,
+      "q": "占病",
+      "base": "天山遁",
+      "label": "天风姤",
+      "mask": 2,
+      "mv": [
+        2
+      ],
+      "month": "申",
+      "day": "戊午",
+      "day_ganzhi_written": "戊午",
+      "focus": {
+        "ok": true,
+        "relative": "官鬼",
+        "position": 2,
+        "branch": "午",
+        "element": "火",
+        "shi_ying": "世",
+        "reason": "自占病看世 → 世为官鬼",
+        "hidden": false
+      },
+      "roles": {
+        "用": "官鬼",
+        "原": "妻财",
+        "忌": "子孙",
+        "仇": "兄弟",
+        "闲": "父母"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 15,
+      "q": "仆何日回",
+      "base": "泽天夬",
+      "label": "天泽履",
+      "mask": 36,
+      "mv": [
+        3,
+        6
+      ],
+      "month": "巳",
+      "day": "亥",
+      "day_ganzhi_written": null,
+      "focus": {
+        "ok": true,
+        "relative": "妻财",
+        "position": 1,
+        "branch": "子",
+        "element": "水",
+        "shi_ying": "",
+        "reason": "仆役属妻财；两现择第1爻子",
+        "hidden": false
+      },
+      "roles": {
+        "用": "妻财",
+        "原": "子孙",
+        "忌": "兄弟",
+        "仇": "父母",
+        "闲": "官鬼"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 16,
+      "q": "占生产",
+      "base": "山地剥",
+      "label": "风地观",
+      "mask": 16,
+      "mv": [
+        5
+      ],
+      "month": null,
+      "day": "戊子",
+      "day_ganzhi_written": "戊子",
+      "focus": {
+        "ok": true,
+        "relative": "子孙",
+        "position": 5,
+        "branch": "子",
+        "element": "水",
+        "shi_ying": "世",
+        "reason": "子女/医药/福德取子孙",
+        "hidden": false
+      },
+      "roles": {
+        "用": "子孙",
+        "原": "兄弟",
+        "忌": "父母",
+        "仇": "官鬼",
+        "闲": "妻财"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 17,
+      "q": "兄病",
+      "base": "水雷屯",
+      "label": "震为雷",
+      "mask": 24,
+      "mv": [
+        4,
+        5
+      ],
+      "month": "申",
+      "day": "甲辰",
+      "day_ganzhi_written": "甲辰",
+      "focus": {
+        "ok": true,
+        "relative": "兄弟",
+        "position": 1,
+        "branch": "子",
+        "element": "水",
+        "shi_ying": "",
+        "reason": "兄弟病/讼取兄弟；两现择第1爻子",
+        "hidden": false
+      },
+      "roles": {
+        "用": "兄弟",
+        "原": "父母",
+        "忌": "官鬼",
+        "仇": "妻财",
+        "闲": "子孙"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 18,
+      "q": "出门",
+      "base": "地火明夷",
+      "label": "雷山小过",
+      "mask": 9,
+      "mv": [
+        1,
+        4
+      ],
+      "month": "申",
+      "day": "丙子",
+      "day_ganzhi_written": "丙子",
+      "focus": {
+        "ok": true,
+        "relative": "官鬼",
+        "position": 4,
+        "branch": "丑",
+        "element": "土",
+        "shi_ying": "世",
+        "reason": "自占/本人处境看世 → 世为官鬼",
+        "hidden": false
+      },
+      "roles": {
+        "用": "官鬼",
+        "原": "妻财",
+        "忌": "子孙",
+        "仇": "兄弟",
+        "闲": "父母"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 19,
+      "q": "已悔婚还可成否",
+      "base": "离为火",
+      "label": "火山旅",
+      "mask": 1,
+      "mv": [
+        1
+      ],
+      "month": "未",
+      "day": "丁巳",
+      "day_ganzhi_written": "丁巳",
+      "focus": {
+        "ok": true,
+        "relative": "妻财",
+        "position": 4,
+        "branch": "酉",
+        "element": "金",
+        "shi_ying": "",
+        "reason": "妻妾/婚嫁（男侧）取妻财",
+        "hidden": false
+      },
+      "roles": {
+        "用": "妻财",
+        "原": "子孙",
+        "忌": "兄弟",
+        "仇": "父母",
+        "闲": "官鬼"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 20,
+      "q": "占祖坟风水",
+      "base": "泽水困",
+      "label": "水泽节",
+      "mask": 9,
+      "mv": [
+        1,
+        4
+      ],
+      "month": "卯",
+      "day": "甲寅",
+      "day_ganzhi_written": "甲寅",
+      "focus": {
+        "ok": true,
+        "relative": "父母",
+        "position": 2,
+        "branch": "辰",
+        "element": "土",
+        "shi_ying": "",
+        "reason": "尊长/文书/房屋取父母；两现择第2爻辰",
+        "hidden": false
+      },
+      "roles": {
+        "用": "父母",
+        "原": "官鬼",
+        "忌": "妻财",
+        "仇": "子孙",
+        "闲": "兄弟"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 21,
+      "q": "两村争水斗殴",
+      "base": "离为火",
+      "label": "坤为地",
+      "mask": 45,
+      "mv": [
+        1,
+        3,
+        4,
+        6
+      ],
+      "month": "卯",
+      "day": "丁巳",
+      "day_ganzhi_written": "丁巳",
+      "focus": {
+        "ok": true,
+        "relative": "兄弟",
+        "position": 6,
+        "branch": "巳",
+        "element": "火",
+        "shi_ying": "世",
+        "reason": "未能从所问推定；兜底看世 → 兄弟",
+        "hidden": false
+      },
+      "roles": {
+        "用": "兄弟",
+        "原": "父母",
+        "忌": "官鬼",
+        "仇": "妻财",
+        "闲": "子孙"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 22,
+      "q": "求财",
+      "base": "风雷益",
+      "label": "风雷益",
+      "mask": 0,
+      "mv": [],
+      "month": "巳",
+      "day": "戊戌",
+      "day_ganzhi_written": "戊戌",
+      "focus": {
+        "ok": true,
+        "relative": "妻财",
+        "position": 3,
+        "branch": "辰",
+        "element": "土",
+        "shi_ying": "世",
+        "reason": "求财/货物取妻财；两现择第3爻辰",
+        "hidden": false
+      },
+      "roles": {
+        "用": "妻财",
+        "原": "子孙",
+        "忌": "兄弟",
+        "仇": "父母",
+        "闲": "官鬼"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 23,
+      "q": "出外经商",
+      "base": "雷风恒",
+      "label": "雷地豫",
+      "mask": 6,
+      "mv": [
+        2,
+        3
+      ],
+      "month": "午",
+      "day": "丙辰",
+      "day_ganzhi_written": "丙辰",
+      "focus": {
+        "ok": true,
+        "relative": "官鬼",
+        "position": 3,
+        "branch": "酉",
+        "element": "金",
+        "shi_ying": "世",
+        "reason": "自占/本人处境看世 → 世为官鬼",
+        "hidden": false
+      },
+      "roles": {
+        "用": "官鬼",
+        "原": "妻财",
+        "忌": "子孙",
+        "仇": "兄弟",
+        "闲": "父母"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 24,
+      "q": "子久出不归生死",
+      "base": "坤为地",
+      "label": "坤为地",
+      "mask": 0,
+      "mv": [],
+      "month": "酉",
+      "day": "乙未",
+      "day_ganzhi_written": "乙未",
+      "focus": {
+        "ok": true,
+        "relative": "子孙",
+        "position": 6,
+        "branch": "酉",
+        "element": "金",
+        "shi_ying": "世",
+        "reason": "子女/医药/福德取子孙",
+        "hidden": false
+      },
+      "roles": {
+        "用": "子孙",
+        "原": "兄弟",
+        "忌": "父母",
+        "仇": "官鬼",
+        "闲": "妻财"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 25,
+      "q": "延师训子",
+      "base": "天地否",
+      "label": "乾为天",
+      "mask": 7,
+      "mv": [
+        1,
+        2,
+        3
+      ],
+      "month": "巳",
+      "day": "甲寅",
+      "day_ganzhi_written": "甲寅",
+      "focus": {
+        "ok": true,
+        "relative": "父母",
+        "position": 6,
+        "branch": "戌",
+        "element": "土",
+        "shi_ying": "应",
+        "reason": "延师以应为用 → 应为父母",
+        "hidden": false
+      },
+      "roles": {
+        "用": "父母",
+        "原": "官鬼",
+        "忌": "妻财",
+        "仇": "子孙",
+        "闲": "兄弟"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 26,
+      "q": "父子七人被拿问",
+      "base": "巽为风",
+      "label": "坤为地",
+      "mask": 54,
+      "mv": [
+        2,
+        3,
+        5,
+        6
+      ],
+      "month": "申",
+      "day": "己卯",
+      "day_ganzhi_written": "己卯",
+      "focus": {
+        "ok": true,
+        "relative": "父母",
+        "position": 2,
+        "branch": "亥",
+        "element": "水",
+        "shi_ying": "",
+        "reason": "尊长/文书/房屋取父母",
+        "hidden": false
+      },
+      "roles": {
+        "用": "父母",
+        "原": "官鬼",
+        "忌": "妻财",
+        "仇": "子孙",
+        "闲": "兄弟"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 27,
+      "q": "子出痘",
+      "base": "风火家人",
+      "label": "离为火",
+      "mask": 24,
+      "mv": [
+        4,
+        5
+      ],
+      "month": "寅",
+      "day": "庚申",
+      "day_ganzhi_written": "庚申",
+      "focus": {
+        "ok": true,
+        "relative": "子孙",
+        "position": 5,
+        "branch": "巳",
+        "element": "火",
+        "shi_ying": "应",
+        "reason": "子女病/痘取子孙",
+        "hidden": false
+      },
+      "roles": {
+        "用": "子孙",
+        "原": "兄弟",
+        "忌": "父母",
+        "仇": "官鬼",
+        "闲": "妻财"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 28,
+      "q": "女出痘",
+      "base": "坤为地",
+      "label": "地水师",
+      "mask": 2,
+      "mv": [
+        2
+      ],
+      "month": "寅",
+      "day": "己未",
+      "day_ganzhi_written": "己未",
+      "focus": {
+        "ok": true,
+        "relative": "子孙",
+        "position": 6,
+        "branch": "酉",
+        "element": "金",
+        "shi_ying": "世",
+        "reason": "子女病/痘取子孙",
+        "hidden": false
+      },
+      "roles": {
+        "用": "子孙",
+        "原": "兄弟",
+        "忌": "父母",
+        "仇": "官鬼",
+        "闲": "妻财"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 29,
+      "q": "父出外一载无音",
+      "base": "风水涣",
+      "label": "坎为水",
+      "mask": 32,
+      "mv": [
+        6
+      ],
+      "month": "丑",
+      "day": "丁酉",
+      "day_ganzhi_written": "丁酉",
+      "focus": {
+        "ok": true,
+        "relative": "父母",
+        "position": 6,
+        "branch": "卯",
+        "element": "木",
+        "shi_ying": "",
+        "reason": "尊长/文书/房屋取父母；两现择第6爻卯",
+        "hidden": false
+      },
+      "roles": {
+        "用": "父母",
+        "原": "官鬼",
+        "忌": "妻财",
+        "仇": "子孙",
+        "闲": "兄弟"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 30,
+      "q": "随官府上任",
+      "base": "水地比",
+      "label": "水风井",
+      "mask": 6,
+      "mv": [
+        2,
+        3
+      ],
+      "month": "卯",
+      "day": "壬申",
+      "day_ganzhi_written": "壬申",
+      "focus": {
+        "ok": true,
+        "relative": "官鬼",
+        "position": 3,
+        "branch": "卯",
+        "element": "木",
+        "shi_ying": "世",
+        "reason": "功名官府取官鬼",
+        "hidden": false
+      },
+      "roles": {
+        "用": "官鬼",
+        "原": "妻财",
+        "忌": "子孙",
+        "仇": "兄弟",
+        "闲": "父母"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 31,
+      "q": "升迁",
+      "base": "地泽临",
+      "label": "风泽中孚",
+      "mask": 48,
+      "mv": [
+        5,
+        6
+      ],
+      "month": "卯",
+      "day": "己亥",
+      "day_ganzhi_written": "己亥",
+      "focus": {
+        "ok": true,
+        "relative": "官鬼",
+        "position": 2,
+        "branch": "卯",
+        "element": "木",
+        "shi_ying": "世",
+        "reason": "功名官府取官鬼",
+        "hidden": false
+      },
+      "roles": {
+        "用": "官鬼",
+        "原": "妻财",
+        "忌": "子孙",
+        "仇": "兄弟",
+        "闲": "父母"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 32,
+      "q": "父外任平安否",
+      "base": "天风姤",
+      "label": "雷风恒",
+      "mask": 48,
+      "mv": [
+        5,
+        6
+      ],
+      "month": "申",
+      "day": "癸巳",
+      "day_ganzhi_written": "癸巳",
+      "focus": {
+        "ok": true,
+        "relative": "父母",
+        "position": 6,
+        "branch": "戌",
+        "element": "土",
+        "shi_ying": "",
+        "reason": "尊长/文书/房屋取父母；两现择第6爻戌",
+        "hidden": false
+      },
+      "roles": {
+        "用": "父母",
+        "原": "官鬼",
+        "忌": "妻财",
+        "仇": "子孙",
+        "闲": "兄弟"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 33,
+      "q": "求财",
+      "base": "风火家人",
+      "label": "山火贲",
+      "mask": 16,
+      "mv": [
+        5
+      ],
+      "month": "辰",
+      "day": "乙卯",
+      "day_ganzhi_written": "乙卯",
+      "focus": {
+        "ok": true,
+        "relative": "妻财",
+        "position": 2,
+        "branch": "丑",
+        "element": "土",
+        "shi_ying": "世",
+        "reason": "求财/货物取妻财；两现择第2爻丑",
+        "hidden": false
+      },
+      "roles": {
+        "用": "妻财",
+        "原": "子孙",
+        "忌": "兄弟",
+        "仇": "父母",
+        "闲": "官鬼"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 34,
+      "q": "（同事再占）",
+      "base": "火泽睽",
+      "label": "山泽损",
+      "mask": 8,
+      "mv": [
+        4
+      ],
+      "month": "辰",
+      "day": "乙卯",
+      "day_ganzhi_written": "乙卯",
+      "focus": {
+        "ok": true,
+        "relative": "子孙",
+        "position": 4,
+        "branch": "酉",
+        "element": "金",
+        "shi_ying": "世",
+        "reason": "再占看世 → 世为子孙",
+        "hidden": false
+      },
+      "roles": {
+        "用": "子孙",
+        "原": "兄弟",
+        "忌": "父母",
+        "仇": "官鬼",
+        "闲": "妻财"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 35,
+      "q": "远行求财",
+      "base": "山天大畜",
+      "label": "山天大畜",
+      "mask": 0,
+      "mv": [],
+      "month": "子",
+      "day": "辛亥",
+      "day_ganzhi_written": "辛亥",
+      "focus": {
+        "ok": true,
+        "relative": "官鬼",
+        "position": 2,
+        "branch": "寅",
+        "element": "木",
+        "shi_ying": "世",
+        "reason": "自占/本人处境看世 → 世为官鬼",
+        "hidden": false
+      },
+      "roles": {
+        "用": "官鬼",
+        "原": "妻财",
+        "忌": "子孙",
+        "仇": "兄弟",
+        "闲": "父母"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 36,
+      "q": "（同事再占）",
+      "base": "地火明夷",
+      "label": "雷火丰",
+      "mask": 8,
+      "mv": [
+        4
+      ],
+      "month": "子",
+      "day": "辛亥",
+      "day_ganzhi_written": "辛亥",
+      "focus": {
+        "ok": true,
+        "relative": "官鬼",
+        "position": 4,
+        "branch": "丑",
+        "element": "土",
+        "shi_ying": "世",
+        "reason": "再占看世 → 世为官鬼",
+        "hidden": false
+      },
+      "roles": {
+        "用": "官鬼",
+        "原": "妻财",
+        "忌": "子孙",
+        "仇": "兄弟",
+        "闲": "父母"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 37,
+      "q": "妻病",
+      "base": "震为雷",
+      "label": "雷火丰",
+      "mask": 4,
+      "mv": [
+        3
+      ],
+      "month": "午",
+      "day": "己卯",
+      "day_ganzhi_written": "己卯",
+      "focus": {
+        "ok": true,
+        "relative": "妻财",
+        "position": 3,
+        "branch": "辰",
+        "element": "土",
+        "shi_ying": "应",
+        "reason": "妻病取妻财；两现择第3爻辰",
+        "hidden": false
+      },
+      "roles": {
+        "用": "妻财",
+        "原": "子孙",
+        "忌": "兄弟",
+        "仇": "父母",
+        "闲": "官鬼"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 38,
+      "q": "将来有官否",
+      "base": "兑为泽",
+      "label": "天水讼",
+      "mask": 33,
+      "mv": [
+        1,
+        6
+      ],
+      "month": "亥",
+      "day": "己丑",
+      "day_ganzhi_written": "己丑",
+      "focus": {
+        "ok": true,
+        "relative": "官鬼",
+        "position": 1,
+        "branch": "巳",
+        "element": "火",
+        "shi_ying": "",
+        "reason": "功名官府取官鬼",
+        "hidden": false
+      },
+      "roles": {
+        "用": "官鬼",
+        "原": "妻财",
+        "忌": "子孙",
+        "仇": "兄弟",
+        "闲": "父母"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 39,
+      "q": "父何日归",
+      "base": "乾为天",
+      "label": "泽天夬",
+      "mask": 32,
+      "mv": [
+        6
+      ],
+      "month": "辰",
+      "day": "戊子",
+      "day_ganzhi_written": "戊子",
+      "focus": {
+        "ok": true,
+        "relative": "父母",
+        "position": 3,
+        "branch": "辰",
+        "element": "土",
+        "shi_ying": "应",
+        "reason": "尊长/文书/房屋取父母；两现择第3爻辰",
+        "hidden": false
+      },
+      "roles": {
+        "用": "父母",
+        "原": "官鬼",
+        "忌": "妻财",
+        "仇": "子孙",
+        "闲": "兄弟"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 40,
+      "q": "候文书何日得领",
+      "base": "山火贲",
+      "label": "山火贲",
+      "mask": 0,
+      "mv": [],
+      "month": "卯",
+      "day": "壬辰",
+      "day_ganzhi_written": "壬辰",
+      "focus": {
+        "ok": true,
+        "relative": "父母",
+        "position": null,
+        "branch": null,
+        "reason": "尊长/文书/房屋取父母；本卦明爻无父母（可能伏藏，Skill3 仍按六亲打标）",
+        "hidden": true
+      },
+      "roles": {
+        "用": "父母",
+        "原": "官鬼",
+        "忌": "妻财",
+        "仇": "子孙",
+        "闲": "兄弟"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 41,
+      "q": "子病",
+      "base": "地风升",
+      "label": "地风升",
+      "mask": 0,
+      "mv": [],
+      "month": "酉",
+      "day": "丙辰",
+      "day_ganzhi_written": "丙辰",
+      "focus": {
+        "ok": true,
+        "relative": "子孙",
+        "position": null,
+        "branch": null,
+        "reason": "子女病/痘取子孙；本卦明爻无子孙（可能伏藏，Skill3 仍按六亲打标）",
+        "hidden": true
+      },
+      "roles": {
+        "用": "子孙",
+        "原": "兄弟",
+        "忌": "父母",
+        "仇": "官鬼",
+        "闲": "妻财"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 42,
+      "q": "父病（三人三卦合参）",
+      "base": "地雷复",
+      "label": "地雷复",
+      "mask": 0,
+      "mv": [],
+      "month": "卯",
+      "day": "丙辰",
+      "day_ganzhi_written": "丙辰",
+      "focus": {
+        "ok": true,
+        "relative": "父母",
+        "position": null,
+        "branch": null,
+        "reason": "父病取父母；本卦明爻无父母（可能伏藏，Skill3 仍按六亲打标）",
+        "hidden": true
+      },
+      "roles": {
+        "用": "父母",
+        "原": "官鬼",
+        "忌": "妻财",
+        "仇": "子孙",
+        "闲": "兄弟"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 43,
+      "q": "乡试",
+      "base": "雷风恒",
+      "label": "泽风大过",
+      "mask": 16,
+      "mv": [
+        5
+      ],
+      "month": "申",
+      "day": "癸卯",
+      "day_ganzhi_written": "癸卯",
+      "focus": {
+        "ok": true,
+        "relative": "官鬼",
+        "position": 5,
+        "branch": "申",
+        "element": "金",
+        "shi_ying": "",
+        "reason": "功名官府取官鬼；两现择第5爻申",
+        "hidden": false
+      },
+      "roles": {
+        "用": "官鬼",
+        "原": "妻财",
+        "忌": "子孙",
+        "仇": "兄弟",
+        "闲": "父母"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 44,
+      "q": "自陈（考核）吉凶",
+      "base": "地水师",
+      "label": "地火明夷",
+      "mask": 7,
+      "mv": [
+        1,
+        2,
+        3
+      ],
+      "month": "酉",
+      "day": "甲辰",
+      "day_ganzhi_written": "甲辰",
+      "focus": {
+        "ok": true,
+        "relative": "妻财",
+        "position": 3,
+        "branch": "午",
+        "element": "火",
+        "shi_ying": "世",
+        "reason": "自占/本人处境看世 → 世为妻财",
+        "hidden": false
+      },
+      "roles": {
+        "用": "妻财",
+        "原": "子孙",
+        "忌": "兄弟",
+        "仇": "父母",
+        "闲": "官鬼"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 45,
+      "q": "迎父能否相遇",
+      "base": "水山蹇",
+      "label": "火山旅",
+      "mask": 56,
+      "mv": [
+        4,
+        5,
+        6
+      ],
+      "month": "丑",
+      "day": "丙戌",
+      "day_ganzhi_written": "丙戌",
+      "focus": {
+        "ok": true,
+        "relative": "父母",
+        "position": 5,
+        "branch": "戌",
+        "element": "土",
+        "shi_ying": "",
+        "reason": "尊长/文书/房屋取父母；两现择第5爻戌",
+        "hidden": false
+      },
+      "roles": {
+        "用": "父母",
+        "原": "官鬼",
+        "忌": "妻财",
+        "仇": "子孙",
+        "闲": "兄弟"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 46,
+      "q": "占病",
+      "base": "泽天夬",
+      "label": "雷天大壮",
+      "mask": 16,
+      "mv": [
+        5
+      ],
+      "month": "申",
+      "day": "辛卯",
+      "day_ganzhi_written": "辛卯",
+      "focus": {
+        "ok": true,
+        "relative": "子孙",
+        "position": 5,
+        "branch": "酉",
+        "element": "金",
+        "shi_ying": "世",
+        "reason": "自占病看世 → 世为子孙",
+        "hidden": false
+      },
+      "roles": {
+        "用": "子孙",
+        "原": "兄弟",
+        "忌": "父母",
+        "仇": "官鬼",
+        "闲": "妻财"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 47,
+      "q": "占病",
+      "base": "泽水困",
+      "label": "雷水解",
+      "mask": 16,
+      "mv": [
+        5
+      ],
+      "month": "辰",
+      "day": "癸丑",
+      "day_ganzhi_written": "癸丑",
+      "focus": {
+        "ok": true,
+        "relative": "妻财",
+        "position": 1,
+        "branch": "寅",
+        "element": "木",
+        "shi_ying": "世",
+        "reason": "自占病看世 → 世为妻财",
+        "hidden": false
+      },
+      "roles": {
+        "用": "妻财",
+        "原": "子孙",
+        "忌": "兄弟",
+        "仇": "父母",
+        "闲": "官鬼"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 48,
+      "q": "妻母病",
+      "base": "泽雷随",
+      "label": "天地否",
+      "mask": 33,
+      "mv": [
+        1,
+        6
+      ],
+      "month": "辰",
+      "day": "乙丑",
+      "day_ganzhi_written": "乙丑",
+      "focus": {
+        "ok": true,
+        "relative": "父母",
+        "position": 1,
+        "branch": "子",
+        "element": "水",
+        "shi_ying": "",
+        "reason": "母/妻母病取父母；两现择第1爻子",
+        "hidden": false
+      },
+      "roles": {
+        "用": "父母",
+        "原": "官鬼",
+        "忌": "妻财",
+        "仇": "子孙",
+        "闲": "兄弟"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 49,
+      "q": "妻占夫病",
+      "base": "天火同人",
+      "label": "离为火",
+      "mask": 16,
+      "mv": [
+        5
+      ],
+      "month": "申",
+      "day": "戊辰",
+      "day_ganzhi_written": "戊辰",
+      "focus": {
+        "ok": true,
+        "relative": "官鬼",
+        "position": 3,
+        "branch": "亥",
+        "element": "水",
+        "shi_ying": "世",
+        "reason": "妻占夫取官鬼",
+        "hidden": false
+      },
+      "roles": {
+        "用": "官鬼",
+        "原": "妻财",
+        "忌": "子孙",
+        "仇": "兄弟",
+        "闲": "父母"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 50,
+      "q": "会试能否连捷",
+      "base": "雷山小过",
+      "label": "艮为山",
+      "mask": 40,
+      "mv": [
+        4,
+        6
+      ],
+      "month": "戌",
+      "day": "甲寅",
+      "day_ganzhi_written": "甲寅",
+      "focus": {
+        "ok": true,
+        "relative": "官鬼",
+        "position": 4,
+        "branch": "午",
+        "element": "火",
+        "shi_ying": "世",
+        "reason": "功名官府取官鬼；两现择第4爻午",
+        "hidden": false
+      },
+      "roles": {
+        "用": "官鬼",
+        "原": "妻财",
+        "忌": "子孙",
+        "仇": "兄弟",
+        "闲": "父母"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 51,
+      "q": "已定重罪可否赦免",
+      "base": "山风蛊",
+      "label": "山泽损",
+      "mask": 5,
+      "mv": [
+        1,
+        3
+      ],
+      "month": "未",
+      "day": "戊辰",
+      "day_ganzhi_written": "戊辰",
+      "focus": {
+        "ok": true,
+        "relative": "官鬼",
+        "position": 3,
+        "branch": "酉",
+        "element": "金",
+        "shi_ying": "世",
+        "reason": "官讼/病鬼类默认官鬼（可再按对象覆盖）",
+        "hidden": false
+      },
+      "roles": {
+        "用": "官鬼",
+        "原": "妻财",
+        "忌": "子孙",
+        "仇": "兄弟",
+        "闲": "父母"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 52,
+      "q": "贼来否",
+      "base": "山天大畜",
+      "label": "地天泰",
+      "mask": 32,
+      "mv": [
+        6
+      ],
+      "month": "申",
+      "day": "己未",
+      "day_ganzhi_written": "己未",
+      "focus": {
+        "ok": true,
+        "relative": "官鬼",
+        "position": 6,
+        "branch": "寅",
+        "element": "木",
+        "shi_ying": "",
+        "reason": "盗贼属官鬼；两现择第6爻寅",
+        "hidden": false
+      },
+      "roles": {
+        "用": "官鬼",
+        "原": "妻财",
+        "忌": "子孙",
+        "仇": "兄弟",
+        "闲": "父母"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    },
+    {
+      "id": 53,
+      "q": "防涨水冲麦",
+      "base": "天火同人",
+      "label": "泽火革",
+      "mask": 32,
+      "mv": [
+        6
+      ],
+      "month": "午",
+      "day": "甲申",
+      "day_ganzhi_written": "甲申",
+      "focus": {
+        "ok": true,
+        "relative": "子孙",
+        "position": 6,
+        "branch": "戌",
+        "element": "土",
+        "shi_ying": "应",
+        "reason": "田禾水患以子孙为用；两现择第6爻戌",
+        "hidden": false
+      },
+      "roles": {
+        "用": "子孙",
+        "原": "兄弟",
+        "忌": "父母",
+        "仇": "官鬼",
+        "闲": "妻财"
+      },
+      "check_ok": true,
+      "check_errors": [],
+      "ok": true,
+      "dry_run": true
+    }
+  ]
+}

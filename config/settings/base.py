@@ -70,46 +70,17 @@ ASGI_APPLICATION = "config.asgi.application"
 
 # ---------------------------------------------------------------------------
 # 数据库
-#   默认远程 MySQL（.env：117.72.199.2 / tianqing）
-#   设 DB_ENGINE=sqlite 则改用本地 db.sqlite3（离线）
-# ---------------------------------------------------------------------------
-DB_ENGINE = (env("DB_ENGINE", "mysql") or "mysql").strip().lower()
-
-if DB_ENGINE == "mysql":
-    # Django 的 MySQL 后端要求 MySQLdb，用 PyMySQL 顶替，免编译 mysqlclient
-    import pymysql
-
-    pymysql.install_as_MySQLdb()
-
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.mysql",
-            "NAME": env("DB_NAME", "tianqing"),
-            "USER": env("DB_USER", ""),
-            "PASSWORD": env("DB_PASSWORD", ""),
-            "HOST": env("DB_HOST", "117.72.199.2"),
-            "PORT": env("DB_PORT", "3306"),
-            "CONN_MAX_AGE": 60,
-            "OPTIONS": {
-                "charset": env("DB_CHARSET", "utf8mb4"),
-                "connect_timeout": int(env("DB_CONNECT_TIMEOUT", "10") or "10"),
-                # 表已由 database/*.sql 建好，避免 Django 建表时用错存储引擎
-                "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
-            },
-        }
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": BASE_DIR / "db.sqlite3",
+        "OPTIONS": {
+            # 提高并发写入下的稳定性，避免 "database is locked"
+            "timeout": 20,
+            "init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;",
+        },
     }
-else:
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
-            "OPTIONS": {
-                # 提高并发写入下的稳定性，避免 "database is locked"
-                "timeout": 20,
-                "init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;",
-            },
-        }
-    }
+}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

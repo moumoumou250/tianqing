@@ -11,7 +11,7 @@ description: 查用神六亲与原忌仇，交接主用神的爻位、地支和�
 
 规则出处：用神元神忌神仇神章第九——**元神生用神，忌神克用神，仇神克元神而生忌神**（表列名用「原」对应元神）。查冻结表 `yongshen_roles`，勿手推。
 
-固定盘只读（`database/connect.py`）；离线同前。远程无该表时不可臆造，须先确认基表已推送。结果只写看板 MD。
+固定盘只读。通过 database.start_case.open_db() 查询本地固定盘，结果写入本案看板。
 
 ## 输入
 
@@ -65,7 +65,8 @@ WHERE yongshen = ?;
 
 1. 更新文件头：`用神=` / `原=` / `忌=` / `仇=` / `闲=`，以及 `yongshen_focus=`。
 2. 按本卦六亲列重写各爻「属性（用/原/忌/仇）」：先清空再按用/原/忌/仇打标；闲神留空。
-3. 同步更新 session 中的 `yongshen`、`yuanshen`、`jishen`、`choushen`、`xianshen`、`yongshen_focus`。
+3. 已有爻身份时，同轮更正旧主用神和用神候选标记，保留世应身份。首次确定主用明爻可先登记「主用神」。
+4. 执行 `python -m database.board_progress finish "<看板路径>" 3`，按 0-Board 验收并同步 session。未定时在看板保留候选爻和取用障碍，可用 `--pending` 补说明。后续改选后重验，下游须按新焦点复核。
 
 同一六亲多爻按本卦六亲同标。不写任何 SQL INSERT/UPDATE 到占测表。
 

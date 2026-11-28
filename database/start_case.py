@@ -42,9 +42,14 @@ POS_ALIASES = {
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from config.settings.env import env, load_env  # noqa: E402
+from database.board_progress import (  # noqa: E402
+    DAY_REVIEW_APPENDIX,
+    initial_progress,
+    progress_section,
+    query,
+    session_progress,
+)
 
-load_env()
 
 
 # ---------------------------------------------------------------------------
@@ -127,7 +132,7 @@ def normalize_yongshen(text: str) -> str:
 # ---------------------------------------------------------------------------
 
 class Db:
-    """统一 MySQL / SQLite 游标接口（Dict 行）。"""
+    """本地 SQLite 游标接口（Dict 行）。"""
 
     def __init__(self, backend: str, conn: Any, *, cleanup: Path | None = None):
         self.backend = backend
@@ -135,28 +140,15 @@ class Db:
         self.cleanup = cleanup
 
     def execute(self, sql: str, params: tuple | list = ()) -> list[dict]:
-        if self.backend == "mysql":
-            with self.conn.cursor() as cur:
-                cur.execute(sql, params)
-                rows = cur.fetchall()
-                return list(rows or [])
         cur = self.conn.execute(sql, params)
         cols = [d[0] for d in cur.description] if cur.description else []
         return [dict(zip(cols, row)) for row in cur.fetchall()]
 
     def execute_write(self, sql: str, params: tuple | list = ()) -> None:
-        if self.backend == "mysql":
-            with self.conn.cursor() as cur:
-                cur.execute(sql, params)
-        else:
-            self.conn.execute(sql, params)
+        self.conn.execute(sql, params)
 
     def executemany(self, sql: str, seq: list[tuple]) -> None:
-        if self.backend == "mysql":
-            with self.conn.cursor() as cur:
-                cur.executemany(sql, seq)
-        else:
-            self.conn.executemany(sql, seq)
+        self.conn.executemany(sql, seq)
 
     def commit(self) -> None:
         self.conn.commit()
@@ -175,37 +167,18 @@ class Db:
                     pass
 
     def table_exists(self, name: str) -> bool:
-        if self.backend == "mysql":
-            rows = self.execute(
-                "SELECT 1 AS ok FROM information_schema.tables "
-                "WHERE table_schema = DATABASE() AND table_name = %s LIMIT 1",
-                (name,),
-            )
-        else:
-            rows = self.execute(
-                "SELECT 1 AS ok FROM sqlite_master WHERE type IN ('table','view') AND name = ? LIMIT 1",
-                (name,),
-            )
+        rows = self.execute(
+            "SELECT 1 AS ok FROM sqlite_master WHERE type IN ('table','view') AND name = ? LIMIT 1",
+            (name,),
+        )
         return bool(rows)
 
     @property
     def ph(self) -> str:
-        return "%s" if self.backend == "mysql" else "?"
+        return "?"
 
 
-def open_db(*, allow_local_fallback: bool = True) -> Db:
-    engine = (env("DB_ENGINE", "mysql") or "mysql").strip().lower()
-    if engine == "mysql":
-        try:
-            from database.connect import get_connection
-
-            conn = get_connection()
-            return Db("mysql", conn)
-        except Exception as e:
-            if not allow_local_fallback:
-                raise RuntimeError(f"云库连接失败：{e}") from e
-            print(f"[警告] 云库不可用（{e}），改用本地临时库（仅自检；--dry-run 建议）。")
-
+def open_db() -> Db:
     # SQLite：优先已有 ref；否则临时载入 gua.sql（固定盘）
     ref = SQL_DIR / "ref_gua.sqlite3"
     if ref.exists():
@@ -254,6 +227,10 @@ class CheckReport:
     xianshen: str = ""
     palace: str = ""
     palace_element: str = ""
+    upper_trigram: str = ""
+    lower_trigram: str = ""
+    changed_upper_trigram: str = ""
+    changed_lower_trigram: str = ""
     shi_line: int = 0
     ying_line: int = 0
     lines: list[dict] = field(default_factory=list)
@@ -261,6 +238,8 @@ class CheckReport:
     question: str | None = None
     month_branch: str | None = None
     day_ganzhi: str | None = None
+    day_branch: str | None = None
+    source: str | None = None
     case_tag: str | None = None
     note_extra: str | None = None
     backend: str = ""
@@ -316,7 +295,7 @@ def run_checks(
     ]
     for t in required:
         if not db.table_exists(t):
-            r.fail(f"缺少表 {t}（请先 push_remote 或载入 gua.sql）")
+            r.fail(f"缺少表 {t}（请检查本地固定盘或重新载入 gua.sql）")
     if r.errors:
         return r
 
@@ -337,6 +316,8 @@ def run_checks(
     r.base_name = h["name"]
     r.palace = h["palace"]
     r.palace_element = h["palace_element"]
+    r.upper_trigram = h["upper_trigram"]
+    r.lower_trigram = h["lower_trigram"]
     r.shi_line = int(h["shi_line"])
     r.ying_line = int(h["ying_line"])
 
@@ -360,13 +341,15 @@ def run_checks(
         r.fail("静卦/动卦约束失败：mask=0 须变卦=本卦，有动须变卦≠本卦")
 
     ch = db.execute(
-        f"SELECT name FROM hexagrams WHERE hexagram_id = {ph}",
+        f"SELECT name, upper_trigram, lower_trigram FROM hexagrams WHERE hexagram_id = {ph}",
         (r.changed_id,),
     )
     if not ch:
         r.fail(f"变卦 id={r.changed_id} 不在 hexagrams")
         return r
     r.changed_name = ch[0]["name"]
+    r.changed_upper_trigram = ch[0]["upper_trigram"]
+    r.changed_lower_trigram = ch[0]["lower_trigram"]
 
     roles = db.execute(
         f"SELECT yongshen, yuanshen, jishen, choushen FROM yongshen_roles WHERE yongshen = {ph}",
@@ -480,8 +463,16 @@ def case_dir_name(report: CheckReport, *, when: datetime | None = None) -> str:
 
 def ensure_case_dir(report: CheckReport, *, when: datetime | None = None) -> Path:
     path = OUTPUT_DIR / case_dir_name(report, when=when)
-    path.mkdir(parents=True, exist_ok=True)
-    return path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    stem = path.name
+    suffix = 1
+    while True:
+        try:
+            path.mkdir()
+            return path
+        except FileExistsError:
+            suffix += 1
+            path = path.with_name(f"{stem}_{suffix}")
 
 
 def _md_cell(value: Any) -> str:
@@ -569,14 +560,20 @@ BOARD_APPENDICES = """
 
 ## 附录 K · 综合结论
 
-| 项 | 结论 |
-| --- | --- |
-| 原神有力无力 |  |
-| 忌神有力无力 |  |
-| 世用关系 |  |
-| 动爻接续 |  |
-| 应期 |  |
-| 总断 |  |
+| 项 | 结论 | 依据或待核原因 |
+| --- | --- | --- |
+| 主用神与旺衰 |  |  |
+| 月破与日破 |  |  |
+| 本位动变与进退 |  |  |
+| 三合局 |  |  |
+| 整卦六合与六冲 |  |  |
+| 飞神与伏神 |  |  |
+| 原神有力无力 |  |  |
+| 忌神有力无力 |  |  |
+| 世用关系 |  |  |
+| 动爻接续 |  |  |
+| 应期 |  |  |
+| 总断 |  |  |
 """.lstrip("\n")
 
 
@@ -584,13 +581,14 @@ def write_board(report: CheckReport, case_dir: Path | None = None) -> Path:
     """写出完整内容看板到 case 目录：固定盘列与属性已填；其余主表列与附录留空。"""
     out_dir = case_dir or ensure_case_dir(report)
     path = out_dir / "看板.md"
+    progress = initial_progress(report.yongshen_focus)
     by_pos = {int(line["position"]): line for line in report.lines}
     rows_md: list[str] = []
     for pos in range(6, 0, -1):
         line = by_pos[pos]
         change = line.get("change_note") or ("—" if line.get("motion") == "静" else "")
         branch_el = f"{line.get('branch') or ''}{line.get('element') or ''}"
-        # 18 列：开案填固定盘；暗动/阴阳动/身份/六神/月令/日月/旬空/伏神/冲合留空
+        identity = "主用神" if report.yongshen_focus.get("position") == pos else ""
         rows_md.append(
             "| "
             + " | ".join(
@@ -603,7 +601,7 @@ def write_board(report: CheckReport, case_dir: Path | None = None) -> Path:
                     "",  # 阴/阳动
                     _md_cell(change),
                     _md_cell(line.get("relative")),
-                    "",  # 爻身份
+                    identity,
                     "",  # 六神
                     _md_cell(branch_el),
                     _md_cell(line.get("role")),
@@ -618,7 +616,6 @@ def write_board(report: CheckReport, case_dir: Path | None = None) -> Path:
             + " |"
         )
     focus_json = json.dumps(report.yongshen_focus, ensure_ascii=False)
-    question = report.question or "—"
     body = "\n".join(
         [
             f"# 看板 · {report.base_name}",
@@ -633,15 +630,21 @@ def write_board(report: CheckReport, case_dir: Path | None = None) -> Path:
                 f"世爻位={report.shi_line or '—'} · 应爻位={report.ying_line or '—'}"
             ),
             (
+                f"> 本卦上下卦={report.upper_trigram}/{report.lower_trigram} · "
+                f"变卦上下卦={report.changed_upper_trigram}/{report.changed_lower_trigram} · "
+                f"动爻位次={','.join(map(str, report.positions)) or '—'}"
+            ),
+            (
                 f"> 用神={report.yongshen} · 原={report.yuanshen} · "
                 f"忌={report.jishen} · 仇={report.choushen} · 闲={report.xianshen}"
             ),
             (
                 f"> 月建={report.month_branch or '—'} · "
-                f"日辰={report.day_ganzhi or '—'} · "
-                f"case={report.case_tag or '—'}"
+                f"日辰={report.day_ganzhi or report.day_branch or '—'} · "
+                f"case={_md_cell(report.case_tag) or '—'}"
             ),
-            f"> 所问={question} · 占次出处=—",
+            f"> 所问={_md_cell(report.question) or '—'} · 占次出处={_md_cell(report.source) or '—'}",
+            f"> 补充说明={_md_cell(report.note_extra) or '—'}",
             f"> yongshen_focus={focus_json}",
             f"> 来源：`database/start_case.py` · backend={report.backend}",
             "",
@@ -649,10 +652,14 @@ def write_board(report: CheckReport, case_dir: Path | None = None) -> Path:
             BOARD_SEP,
             *rows_md,
             "",
+            progress_section(progress),
+            "",
             BOARD_APPENDICES,
+            DAY_REVIEW_APPENDIX,
         ]
     )
-    path.write_text(body, encoding="utf-8")
+    with path.open("x", encoding="utf-8") as file:
+        file.write(body)
     return path
 
 
@@ -680,15 +687,15 @@ def write_session(report: CheckReport, board_path: Path) -> Path:
         "ying_line": report.ying_line,
         "month_branch": report.month_branch,
         "day_ganzhi": report.day_ganzhi,
+        "day_branch": report.day_ganzhi[-1] if report.day_ganzhi else report.day_branch,
+        "source": report.source,
         "question": report.question,
         "note_extra": report.note_extra,
         "board_path": str(board_path.as_posix()),
         "backend": report.backend,
         "created_at": datetime.now(timezone.utc).isoformat(),
         "ready": True,
-        "pipeline_stop": "3-Yongshen",
-        "next_skills": ["4-List"],
-        "done_skills": ["1-Identify(等效自检)", "2-Record", "3-Yongshen"],
+        **session_progress(initial_progress(report.yongshen_focus)),
         "storage": "board_md",
     }
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -793,12 +800,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--yongshen-basis", help="主用神的取用依据，与 --yongshen-position 一起提供")
     p.add_argument("--question", "-q", default=None, help="所问（可选）")
     p.add_argument("--month", help="月建地支（可选）")
-    p.add_argument("--day", help="日辰干支（可选，旬空需干支）")
+    p.add_argument("--day", help="日辰干支或已核实的日支（可选，旬空需干支）")
+    p.add_argument("--source", help="占次出处（可选，如卦图或书例索引及占次）")
     p.add_argument("--case-tag", help="案例标签，写入看板文件名与 session（如 book2）")
-    p.add_argument("--note", default=None, help="附加说明写入 session.note_extra")
+    p.add_argument("--note", default=None, help="附加说明写入看板与 session")
     p.add_argument("--dry-run", action="store_true", help="只自检，不写看板与 session")
     p.add_argument("--yes", action="store_true", help="通过后不询问直接写看板")
-    p.add_argument("--no-fallback", action="store_true", help="云库失败时不回退本地临时库")
     return p
 
 
@@ -823,7 +830,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     try:
-        db = open_db(allow_local_fallback=not args.no_fallback)
+        db = open_db()
     except Exception as e:
         print(f"数据库不可用：{e}", file=sys.stderr)
         return 2
@@ -845,10 +852,19 @@ def main(argv: list[str] | None = None) -> int:
             yongshen_position=args.yongshen_position,
             yongshen_basis=args.yongshen_basis,
         )
-        report.month_branch = args.month or None
-        report.day_ganzhi = args.day or None
+        report.month_branch = args.month.strip() if args.month else None
+        day = args.day.strip() if args.day else ""
+        report.day_ganzhi = day if len(day) > 1 else None
+        report.day_branch = day if len(day) == 1 else None
+        report.source = args.source or None
         report.case_tag = args.case_tag or None
         report.note_extra = args.note or None
+        if report.month_branch and not query(db, "SELECT branch FROM dizhi WHERE branch = ?", report.month_branch):
+            report.fail("月建须为已核实的地支")
+        if report.day_ganzhi and not query(db, "SELECT ganzhi FROM jiazi WHERE ganzhi = ?", report.day_ganzhi):
+            report.fail("日辰干支未命中六十甲子，须核对原始出处")
+        if report.day_branch and not query(db, "SELECT branch FROM dizhi WHERE branch = ?", report.day_branch):
+            report.fail("只提供日支时，须为已核实的地支")
         print_report(report)
         if not report.ok:
             return 1

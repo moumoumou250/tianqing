@@ -13,7 +13,7 @@
 ```bash
 # 在项目根目录执行
 python tests/run_book_to_skill3.py --dry-run
-python tests/run_book_to_skill3.py --no-fallback
+python tests/run_book_to_skill3.py
 python tests/check_yongshen_vs_book.py
 python tests/check_book30.py
 ```

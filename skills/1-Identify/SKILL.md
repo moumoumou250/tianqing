@@ -5,13 +5,13 @@ description: 从已有卦图辨认本卦、上下卦和动爻，由动爻推出�
 
 # 认卦
 
-默认使用云库：`.env` 中 `DB_ENGINE=mysql` → `117.72.199.2` / `tianqing`（`database/connect.py` 取连接）。已认卦后，以本卦全名查询固定盘（有视图：`SELECT * FROM hexagram_board WHERE name = ? ORDER BY position`；远程无视图则用 `hexagrams` + `hexagram_lines` 等价 JOIN）。初爻为 1、上爻为 6。已有本次查询结果时直接复用。云库不可达时，才用本地 `database/ref_gua.sqlite3`（由 `database/gua.sql` 载入）或离线 `DB_ENGINE=sqlite`。
+按本卦全名查询本地 SQLite 固定盘：SELECT * FROM hexagram_board WHERE name = ? ORDER BY position。初爻为 1、上爻为 6。已有本次查询结果时直接复用。
 
 提交认卦后交叉核对冻结库。有冲突时，资料先保存在 `output/认卦_*.md`，**停在本步，不调 CLI**。月建/日辰未齐仍可认卦成功；库不可用时继续用 Markdown 与已有查表证据。
 
 核对卦名与爻画后再查固定盘。仅知爻画时，以六位卦码查 `SELECT name, hexagram_id FROM hexagram_code WHERE code = ?`（无视图则自 `hexagram_lines` 拼码）；仅知上下卦时按 `hexagrams.upper_trigram` / `lower_trigram` 定位，并取出 `hexagram_id`。另读本卦宫、宫五行、卦序和六合六冲。变卦由动爻推出：`hexagram_change` / `hexagram_transition` + `move_mask`（初1、二2、三4、四8、五16、上32；无动为 0）。图中标有变卦时反查核对，与盘面动爻不等即为冲突。
 
-本 skill **不手写**看板。核对无冲突后走 **开案 CLI**（见下）；`2-Record` / `3-Yongshen` 仅作 CLI 不可用时的手写后备。
+核对无冲突后走开案 CLI（见下），由 CLI 将本步交接写进看板。CLI 不可用时走 `2-Record` 后备流程。
 ## 操作
 
 以本卦栏为准，下三爻为内卦，上三爻为外卦。各经卦自下而上读取，阳记1、阴记0，六位卦码也自下而上。乾111、兑110、离101、震100、巽011、坎010、艮001、坤000。初爻为第1爻（最下），上爻为第6爻（最上）。
@@ -28,7 +28,7 @@ description: 从已有卦图辨认本卦、上下卦和动爻，由动爻推出�
 
 1. 解析出 **`hexagram_id`**（优先）或本卦全名、**动爻位次** / `move_mask`、推出的变卦（仅作对照）。
 2. **用神**：用户已指定六亲则采用，未指定沿用开案默认官鬼。若用户或书例还明确指定了本卦主用神爻位，同时传 `--yongshen-position <1–6>` 和 `--yongshen-basis <取用依据>`。只有六亲时，开案记录为主用神待定。
-3. 执行开案（Agent 用 Shell；非交互加 `--yes`）：
+3. 把已核实的月支、日干支或仅有的日支、所问事项、卦图或书例出处分别传入 `--month`、`--day`、`--question`、`--source`。只有日支时原样留存，旬空交 `4-List` 标待核。需保留原始读图或校录说明时传 `--note`。执行开案（非交互加 `--yes`）：
 
 ```bash
 # 有 id（推荐）
@@ -43,7 +43,7 @@ python database/start_case.py -H <id> -m <位次> -Y <用神> --dry-run
 
 静卦：`-m 0`。CLI 退出码非 0 → 报告错误，不假装已开案。
 
-4. 成功后以 CLI 打印的**看板路径**和 session 路径继续。六亲属性已写入看板，主用神读取文件头 / session 的 `yongshen_focus`。已有待定焦点、需要补取用依据或改选时，按 `3-Yongshen` 更新；CLI 不可用时走手写开案后备。
+4. 成功后重新读 CLI 打印的**看板路径**，核对占头的卦名、上下卦、动爻位次和出处与本次识读一致。查看「流程进度」，主用神尚待定时先走 `3-Yongshen`。有图且图上明列变卦时，记录出处与核对结果供后面复用。
 
 已知 id、不问图时：跳过本 skill 读图步骤，直接调 `start_case`。
 

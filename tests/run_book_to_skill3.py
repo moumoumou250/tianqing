@@ -265,7 +265,7 @@ def open_one(db, case: dict, *, dry_run: bool) -> dict:
     question = case.get("q")
     note_extra = f"取用: {focus['reason']}"
     if case.get("d") and not day_gz:
-        note_extra += f"；日辰仅支={day_br}未写入 day_ganzhi"
+        note_extra += f"；日辰仅支={day_br}，旬空待核"
     if case.get("note"):
         note_extra += f"；书注:{case['note'][:40]}"
 
@@ -274,6 +274,10 @@ def open_one(db, case: dict, *, dry_run: bool) -> dict:
 
     hid = resolve_hexagram_id(db, hexagram_id=None, name=name)
     _, positions = parse_moves(moves_arg)
+    token, _ = relative_from_question(question or "")
+    confirmed = focus["position"] is not None and (
+        token in {"世", "应"} or (token == yong and sum(line["relative"] == yong for line in lines) == 1)
+    )
     report = run_checks(
         db,
         hexagram_id=hid,
@@ -281,10 +285,14 @@ def open_one(db, case: dict, *, dry_run: bool) -> dict:
         positions=positions,
         yongshen=yong,
         question=question,
+        yongshen_position=focus["position"] if confirmed else None,
+        yongshen_basis=f"回归书例 {cid}，{focus['reason']}" if confirmed else None,
     )
     report.month_branch = month
     report.day_ganzhi = day_gz
+    report.day_branch = day_br
     report.case_tag = f"book{cid}"
+    report.source = f"回归书例夹具 ID {cid}"
     report.note_extra = note_extra
 
     out = {
@@ -344,7 +352,6 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="书例全量正式开案到 Skill3（写看板 MD）")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--ids", help="只跑这些 id，逗号分隔")
-    ap.add_argument("--no-fallback", action="store_true")
     args = ap.parse_args()
 
     if not BOOK_CASES_PY.exists():
@@ -356,7 +363,7 @@ def main() -> int:
         want = {int(x) for x in args.ids.split(",") if x.strip()}
         cases = [c for c in cases if c["id"] in want]
 
-    db = open_db(allow_local_fallback=not args.no_fallback)
+    db = open_db()
     results = []
     try:
         if db.cleanup is not None and not args.dry_run:

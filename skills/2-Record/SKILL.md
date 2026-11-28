@@ -7,15 +7,15 @@ description: 【CLI 后备】认卦成功后手写完整内容看板 MD 与 sess
 
 **优先**：`1-Identify` 认完后调 `python database/start_case.py …`（已含本步 + 用神属性）。仅当 CLI 不可用时，才按本 skill 手写看板。
 
-消费认卦交接：查固定盘拼六爻行，写/覆盖完整内容看板，并写 session JSON。不重新认卦、不判冲突；用神原忌仇见 `3-Yongshen`（或 CLI 已写入则跳过）；不填六神/日月/旬空/冲合墓绝。看板模板与列映射以 `0-Board` 为准。
+消费认卦交接：查固定盘拼六爻行，在独立案目录写完整看板与 session JSON。已有案按同一看板续跑，保留先前证据。用神原忌仇见 `3-Yongshen`，模板与列映射见 `0-Board`。
 
-固定盘只读：`.env` 中 `DB_ENGINE=mysql` → 云库（`database/connect.py`）；不可达时用本地 `database/ref_gua.sqlite3` 或 `DB_ENGINE=sqlite`。远程无视图时，用与本地视图等价的 `JOIN`。
+固定盘只读。通过 database.start_case.open_db() 查询本地固定盘，结果写入本案看板。
 
 ## 前置与时机
 
 **必收**：本卦全名（或 `hexagram_id`）、`move_mask`、推出的变卦名（或 `changed_hexagram_id`）、动爻位次；已有则复用 Identify 的固定盘查询结果。
 
-**可空**：`month_branch`、`day_ganzhi`、`question`（写入文件头 / session）。
+**可空**：`month_branch`、`day_ganzhi` 或 `day_branch`、`question`、`source`（写入占头与 session）。
 
 **写看板**：Identify 已核对无冲突，且本卦 / `move_mask` / 变卦齐全。
 
@@ -55,7 +55,7 @@ FROM yongshen_roles WHERE yongshen = ?;
 
 在 `output/<时间戳>[_tag]_<本卦>_<变卦>/` 下写 `看板.md` 与 `session.json`（目录命名见 `0-Board`）。表头、行序（上→初）、文件头字段见 `0-Board`。
 
-本步填实值的列：**是否（世/应）、爻名、爻位（动/静）、动变情况、六亲、地支五行、属性（若已定用神）**。占头须含宫、世应位、用神体系。暗动、阴/阳动、爻身份、六神、月令、月建影响、日辰影响、旬空、伏神、冲合·墓绝留空；附录 A–K 建空表头。
+本步填实值的列：**是否（世/应）、爻名、爻位（动/静）、动变情况、六亲、地支五行、属性（若已定用神）**。占头须含宫、上下卦、世应位、动爻位次和已知的用神体系。分析列留空，附录 A–L 建空表头。逐行核对后按 `0-Board` 登记 1、2 的状态，已定主用神且有依据才可登记 3 已完成。
 
 `session.json` 字段对齐 `start_case.write_session`（含 `case_dir`、`board_path`、`storage: board_md`）。
 

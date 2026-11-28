@@ -36,9 +36,17 @@
     "4-List"
   ],
   "done_skills": [
-    "1-Identify(等效自检)",
-    "2-Record",
-    "3-Yongshen"
+    "1-Identify",
+    "2-Record"
   ],
-  "storage": "board_md"
+  "storage": "board_md",
+  "skill_status": {
+    "1-Identify": "已完成",
+    "2-Record": "已完成",
+    "3-Yongshen": "有待核",
+    "4-List": "未执行",
+    "5-Dongyao": "未执行",
+    "6-Influence": "未执行"
+  },
+  "source": null
 }
