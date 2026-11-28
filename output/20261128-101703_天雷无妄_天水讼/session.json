@@ -1,0 +1,44 @@
+{
+  "case_tag": null,
+  "case_dir": "E:/京房/tianqing/output/20261128-101703_天雷无妄_天水讼",
+  "base_hexagram_id": 25,
+  "base_name": "天雷无妄",
+  "changed_hexagram_id": 6,
+  "changed_name": "天水讼",
+  "move_mask": 3,
+  "moving_positions": [
+    1,
+    2
+  ],
+  "yongshen": "官鬼",
+  "yongshen_focus": {
+    "status": "pending",
+    "relative": "官鬼"
+  },
+  "yuanshen": "妻财",
+  "jishen": "子孙",
+  "choushen": "兄弟",
+  "xianshen": "父母",
+  "palace": "巽",
+  "palace_element": "木",
+  "shi_line": 4,
+  "ying_line": 1,
+  "month_branch": null,
+  "day_ganzhi": null,
+  "question": null,
+  "note_extra": null,
+  "board_path": "E:/京房/tianqing/output/20261128-101703_天雷无妄_天水讼/看板.md",
+  "backend": "sqlite",
+  "created_at": "2026-11-28T02:17:03.134074+00:00",
+  "ready": true,
+  "pipeline_stop": "3-Yongshen",
+  "next_skills": [
+    "4-List"
+  ],
+  "done_skills": [
+    "1-Identify(等效自检)",
+    "2-Record",
+    "3-Yongshen"
+  ],
+  "storage": "board_md"
+}

@@ -7,9 +7,10 @@
   4. 只建库不推表：python database/push_remote.py --create-db
 
 说明：
-  gua.sql / record.sql / flag.sql 是 SQLite 方言（PRAGMA、VIRTUAL 生成列、视图等），
+  gua.sql 是 SQLite 方言（PRAGMA、VIRTUAL 生成列、视图等），
   不能直接在 MySQL 执行。本脚本先本地 sqlite3 执行，再按表拷贝数据。
   视图与触发器不推送；查询请继续用本地 ref 库或后续单独建 MySQL 视图。
+  占测分析不进库，写入 output/<时间戳>_本卦_变卦/。
 """
 from __future__ import annotations
 
@@ -22,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SQL_DIR = ROOT / "database"
-SQL_FILES = ("gua.sql", "record.sql", "flag.sql")
+SQL_FILES = ("gua.sql",)
 
 # sqlite3.Connection 不允许挂自定义属性，用 id(con) 记录临时库路径
 _TMP_PATHS: dict[int, Path] = {}

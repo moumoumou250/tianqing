@@ -1,7 +1,7 @@
 -- 京房八宫纳甲固定资料 v5（依《增删卜易》）。SQLite 3，UTF-8，在空库执行。
 -- 天干两类勿混：
 --   纳甲天干 = najia.stem / hexagram_lines.stem（爻上所纳之干）
---   日天干   = 占测日辰干支之干（本文件 liushen.day_stem 仅作排六神查表键；占测值在 record.sql 的 day_ganzhi）
+--   日天干   = 占测日辰干支之干（本文件 liushen.day_stem 仅作排六神查表键；占测日干写在看板 MD 占头）
 -- 卦序沿用通行本；爻位 1 为初爻，6 为上爻。
 -- 伏神仅列本卦缺失的六亲，取本宫首卦同位爻。该位置的本卦爻即飞神。
 -- v2：新增按《增删卜易》固定的查表资料、约束、触发器和视图；原三表数据与 hexagram_board 视图逐行未改。
@@ -430,7 +430,7 @@ INSERT INTO jin_tui VALUES
 ('未', '辰', '退神'),
 ('戌', '未', '退神');
 CREATE TABLE liushen (  -- 六神章第十八。野鹤：六神“乃附合之神”，不以之断生死，只辅助辨事（玄武主盗贼、朱雀主口舌等）
-    -- 按「日天干」起六神；day_stem=日天干（≠ 纳甲天干）。占测日干见 record.sql day_ganzhi 首字；落库见 flag.sql spirit
+    -- 按「日天干」起六神；day_stem=日天干（≠ 纳甲天干）。占测日干取自看板占头日辰首字；六神写入看板主表
     day_stem TEXT NOT NULL REFERENCES tiangan(stem),  -- 日天干
     position INTEGER NOT NULL CHECK (position BETWEEN 1 AND 6),
     spirit TEXT NOT NULL CHECK (spirit IN ('青龙','朱雀','勾陈','螣蛇','白虎','玄武')),  -- 六神

@@ -11,8 +11,7 @@ description: 从已有卦图辨认本卦、上下卦和动爻，由动爻推出�
 
 核对卦名与爻画后再查固定盘。仅知爻画时，以六位卦码查 `SELECT name, hexagram_id FROM hexagram_code WHERE code = ?`（无视图则自 `hexagram_lines` 拼码）；仅知上下卦时按 `hexagrams.upper_trigram` / `lower_trigram` 定位，并取出 `hexagram_id`。另读本卦宫、宫五行、卦序和六合六冲。变卦由动爻推出：`hexagram_change` / `hexagram_transition` + `move_mask`（初1、二2、三4、四8、五16、上32；无动为 0）。图中标有变卦时反查核对，与盘面动爻不等即为冲突。
 
-本 skill **不手写** `INSERT gua_record`。核对无冲突后走 **开案 CLI**（见下）；`2-Record` / `3-Yongshen` 仅作 CLI 不可用时的手写后备。
-
+本 skill **不手写**看板。核对无冲突后走 **开案 CLI**（见下）；`2-Record` / `3-Yongshen` 仅作 CLI 不可用时的手写后备。
 ## 操作
 
 以本卦栏为准，下三爻为内卦，上三爻为外卦。各经卦自下而上读取，阳记1、阴记0，六位卦码也自下而上。乾111、兑110、离101、震100、巽011、坎010、艮001、坤000。初爻为第1爻（最下），上爻为第6爻（最上）。
@@ -44,7 +43,7 @@ python database/start_case.py -H <id> -m <位次> -Y <用神> --dry-run
 
 静卦：`-m 0`。CLI 退出码非 0 → 报告错误，不假装已开案。
 
-4. 成功后以 CLI 打印的 `record_id`、看板和 session 路径继续。六亲角色已落库，主用神读取 `gua_record.note` 中的 `yongshen_focus`。已有待定焦点、需要补取用依据或改选时，按 `3-Yongshen` 更新；CLI 不可用时走手写开案后备。
+4. 成功后以 CLI 打印的**看板路径**和 session 路径继续。六亲属性已写入看板，主用神读取文件头 / session 的 `yongshen_focus`。已有待定焦点、需要补取用依据或改选时，按 `3-Yongshen` 更新；CLI 不可用时走手写开案后备。
 
 已知 id、不问图时：跳过本 skill 读图步骤，直接调 `start_case`。
 
@@ -52,4 +51,4 @@ python database/start_case.py -H <id> -m <位次> -Y <用神> --dry-run
 
 输出本卦名、`hexagram_id`、上卦、下卦、宫与世应、动爻位次、`move_mask`、推出的变卦及原图所列变卦。例：上乾下震为天雷无妄（id=25）。冲突时保留两处原文，指出冲突的爻位和依据哪一项判定；不调 CLI。
 
-成功示例交接字段：`hexagram_id`、`base_name`、`move_mask`、`moving_positions`、`changed_name`、`yongshen`（默认官鬼）、`record_id`（CLI 返回）、看板路径、session 路径。
+成功示例交接字段：`hexagram_id`、`base_name`、`move_mask`、`moving_positions`、`changed_name`、`yongshen`（默认官鬼）、看板路径、session 路径。

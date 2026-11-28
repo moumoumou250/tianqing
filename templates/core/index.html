@@ -10,14 +10,15 @@ main{max-width:640px;margin:48px auto;padding:0 20px}
 h1{font-family:SimSun,serif;letter-spacing:.12em}
 a{color:#24483c}
 code{background:#e8ece4;padding:1px 6px;border-radius:4px}
+.muted{color:#5a6b62;font-size:.95em}
 </style>
 </head>
 <body>
 <main>
   <h1>{{ title }}</h1>
-  <p>六爻对照与判断表由 Django 从数据库读取，例如：</p>
-  <p><a href="{% url 'core:hexagram_view' 10 %}">/gua/10/</a>（book9 谒贵 · 山风蛊）</p>
-  <p class="muted">路由：<code>/gua/&lt;record_id&gt;/</code></p>
+  <p>占测六爻分析写入 <code>output/&lt;时间戳&gt;_本卦_变卦/</code>（见 skills <code>0-Board</code>）。</p>
+  <p>固定盘查表用 <code>database/gua.sql</code>；开案入口 <code>python database/start_case.py</code>。</p>
+  <p class="muted"><a href="/health/">/health/</a></p>
 </main>
 </body>
 </html>

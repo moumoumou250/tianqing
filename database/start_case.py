@@ -1,7 +1,7 @@
 """占测开案自检 CLI。
 
-用户必须提供：本卦 id、变爻、用神。全部自检通过后，才写入 gua_record /
-gua_record_yao、看板与交接文件，作为后续 skill 的入口。
+用户必须提供：本卦 id、变爻、用神。全部自检通过后，写出完整内容看板 MD
+与 session JSON，作为后续 skill 的入口。占测内容只写看板 MD。
 
 用法：
   python database/start_case.py --hexagram 25 --moves 1,2
@@ -206,7 +206,7 @@ def open_db(*, allow_local_fallback: bool = True) -> Db:
                 raise RuntimeError(f"云库连接失败：{e}") from e
             print(f"[警告] 云库不可用（{e}），改用本地临时库（仅自检；--dry-run 建议）。")
 
-    # SQLite：优先已有 ref；否则临时载入 gua+record+flag
+    # SQLite：优先已有 ref；否则临时载入 gua.sql（固定盘）
     ref = SQL_DIR / "ref_gua.sqlite3"
     if ref.exists():
         con = sqlite3.connect(ref)
@@ -219,14 +219,13 @@ def open_db(*, allow_local_fallback: bool = True) -> Db:
     path = Path(tmp.name)
     con = sqlite3.connect(path)
     con.execute("PRAGMA foreign_keys = ON")
-    for name in ("gua.sql", "record.sql", "flag.sql"):
-        fp = SQL_DIR / name
-        if not fp.exists():
-            con.close()
-            path.unlink(missing_ok=True)
-            raise FileNotFoundError(fp)
-        print(f"载入 {fp.name} …")
-        con.executescript(fp.read_text(encoding="utf-8"))
+    fp = SQL_DIR / "gua.sql"
+    if not fp.exists():
+        con.close()
+        path.unlink(missing_ok=True)
+        raise FileNotFoundError(fp)
+    print(f"载入 {fp.name} …")
+    con.executescript(fp.read_text(encoding="utf-8"))
     con.commit()
     con.row_factory = sqlite3.Row
     return Db("sqlite", con, cleanup=path)
@@ -318,10 +317,6 @@ def run_checks(
     for t in required:
         if not db.table_exists(t):
             r.fail(f"缺少表 {t}（请先 push_remote 或载入 gua.sql）")
-    for t in ("gua_record", "gua_record_yao"):
-        if not db.table_exists(t):
-            r.warn(f"缺少表 {t}：自检可通过，但无法落库（需 record.sql / flag.sql）")
-
     if r.errors:
         return r
 
@@ -462,113 +457,211 @@ def run_checks(
 
 
 # ---------------------------------------------------------------------------
-# 落库与产出
+# 看板与交接（MD 主存储）
 # ---------------------------------------------------------------------------
 
-def persist(db: Db, report: CheckReport) -> int:
-    if not db.table_exists("gua_record") or not db.table_exists("gua_record_yao"):
-        raise RuntimeError("无法落库：缺少 gua_record / gua_record_yao")
-
-    ph = db.ph
-    # 本地临时库可能已有 seed id=1；云库也用 max+1
-    rows = db.execute(f"SELECT COALESCE(MAX(id), 0) + 1 AS new_id FROM gua_record")
-    record_id = int(rows[0]["new_id"])
-    tag = f"[{report.case_tag}] " if report.case_tag else ""
-    note = (
-        f"{tag}start_case: {report.base_name} mask={report.move_mask} 用={report.yongshen}"
-        + (f" | {report.note_extra}" if report.note_extra else "")
-        + "\nyongshen_focus=" + json.dumps(report.yongshen_focus, ensure_ascii=False)
-    )
-
-    try:
-        created = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
-        db.execute_write(
-            f"INSERT INTO gua_record ("
-            f"id, base_hexagram_id, changed_hexagram_id, move_mask, "
-            f"month_branch, day_ganzhi, question, yongshen_relative, created_at, note"
-            f") VALUES ({ph}, {ph}, {ph}, {ph}, {ph}, {ph}, {ph}, {ph}, {ph}, {ph})",
-            (
-                record_id,
-                report.hexagram_id,
-                report.changed_id,
-                report.move_mask,
-                report.month_branch,
-                report.day_ganzhi,
-                report.question,
-                report.yongshen,
-                created,
-                note,
-            ),
-        )
-        yao_sql = (
-            f"INSERT INTO gua_record_yao ("
-            f"record_id, position, shi_ying, line_title, motion, change_note, "
-            f"relative, spirit, branch, element, role, "
-            f"month_effect, day_effect, is_kong, chong_he_mu_jue"
-            f") VALUES ("
-            f"{ph}, {ph}, {ph}, {ph}, {ph}, {ph}, "
-            f"{ph}, NULL, {ph}, {ph}, {ph}, "
-            f"NULL, NULL, 0, NULL)"
-        )
-        for line in report.lines:
-            db.execute_write(
-                yao_sql,
-                (
-                    record_id,
-                    int(line["position"]),
-                    line["shi_ying"],
-                    line["line_title"],
-                    line["motion"],
-                    line["change_note"],
-                    line["relative"],
-                    line["branch"],
-                    line["element"],
-                    line["role"],
-                ),
-            )
-        db.commit()
-    except Exception:
-        db.rollback()
-        raise
-    return record_id
+def _safe_name(text: str) -> str:
+    """文件夹名：去掉路径分隔与空白。"""
+    s = (text or "").strip()
+    for ch in ('/', '\\', ':', '*', '?', '"', '<', '>', '|', '\n', '\r', '\t'):
+        s = s.replace(ch, "")
+    return s.replace(" ", "") or "未名"
 
 
-def write_board(report: CheckReport, record_id: int) -> Path:
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    prefix = f"{report.case_tag}_" if report.case_tag else ""
-    path = OUTPUT_DIR / f"看板_{prefix}{report.base_name}_mask{report.move_mask}.md"
-    # 固定盘与六亲角色已写入，月日由 4-List 填写。
-    rows_md = []
+def case_dir_name(report: CheckReport, *, when: datetime | None = None) -> str:
+    """output 子目录：时间戳_本卦_变卦（有 case_tag 则夹在时间戳后）。"""
+    ts = (when or datetime.now()).strftime("%Y%m%d-%H%M%S")
+    base = _safe_name(report.base_name)
+    changed = _safe_name(report.changed_name)
+    if report.case_tag:
+        return f"{ts}_{_safe_name(report.case_tag)}_{base}_{changed}"
+    return f"{ts}_{base}_{changed}"
+
+
+def ensure_case_dir(report: CheckReport, *, when: datetime | None = None) -> Path:
+    path = OUTPUT_DIR / case_dir_name(report, when=when)
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def _md_cell(value: Any) -> str:
+    """Markdown 表格单元格：空→空白；禁裸 |。"""
+    if value is None:
+        return ""
+    s = str(value).strip()
+    if not s:
+        return ""
+    return s.replace("|", "／").replace("\n", " ")
+
+
+BOARD_HEADER = (
+    "| 爻位 | 是否（世/应） | 爻名 | 爻位（动/静） | 暗动 | 阴/阳动 | 动变情况 | 六亲 | "
+    "爻身份 | 六神 | 地支五行 | 属性（用/原/忌/仇） | 月令旺衰 | 月建影响 | "
+    "日辰影响 | 旬空 | 伏神 | 冲合·墓绝 |"
+)
+BOARD_SEP = (
+    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | "
+    "--- | --- | --- | --- | --- | --- |"
+)
+
+BOARD_APPENDICES = """
+## 附录 A · 三刑证据
+
+| 爻位与本支 | 参与来源 | 已查关系及出处 | 需复核 |
+| --- | --- | --- | --- |
+|  |  |  |  |
+
+## 附录 B · 补充证据
+
+| 爻位与对象 | 时点 | 关系 | 依据 |
+| --- | --- | --- | --- |
+|  |  |  |  |
+
+## 附录 C · 伏神全表
+
+| 伏藏爻位 | 飞神（本支、动静、月日、旬空） | 伏神（干支、五行、六亲） | 伏神月令与月建 | 伏神日辰 | 伏神旬空 | 飞→伏 / 伏→飞及联动 |
+| --- | --- | --- | --- | --- | --- | --- |
+|  |  |  |  |  |  |  |
+
+## 附录 D · 表一 日月对动爻
+
+| 动爻（位次·支·六亲） | 来源 | 月令 | 月建 | 日辰 | 旬空 |
+| --- | --- | --- | --- | --- | --- |
+|  |  |  |  |  |  |
+
+## 附录 E · 表二 变爻对动爻
+
+| 动爻 | 变爻（支·五行·六亲） | 本位作用及方向 |
+| --- | --- | --- |
+|  |  |  |
+
+## 附录 F · 表三 动爻×动爻
+
+| 动爻（actor） | → 动爻（target） | 作用 |
+| --- | --- | --- |
+|  |  |  |
+
+## 附录 G · 表四 动爻对焦点
+
+| 动爻 | → 焦点 | 作用 |
+| --- | --- | --- |
+|  |  |  |
+
+## 附录 H · 表五 日月对变爻
+
+| 动爻 | 变支 | 月建对变支 | 日辰对变支 | 旬空 |
+| --- | --- | --- | --- | --- |
+|  |  |  |  |  |
+
+## 附录 I · 三合·三刑候选
+
+| 候选组合 | 参与来源（时点、对象、爻位、地支） | 已查关系与出处 | 缺支、空破或待核 |
+| --- | --- | --- | --- |
+|  |  |  |  |
+
+## 附录 J · 卦级动变
+
+| 项 | 结果 |
+| --- | --- |
+| 冲合变化 |  |
+| 内外反伏 |  |
+| 卦变 / 卦反吟 |  |
+
+## 附录 K · 综合结论
+
+| 项 | 结论 |
+| --- | --- |
+| 原神有力无力 |  |
+| 忌神有力无力 |  |
+| 世用关系 |  |
+| 动爻接续 |  |
+| 应期 |  |
+| 总断 |  |
+""".lstrip("\n")
+
+
+def write_board(report: CheckReport, case_dir: Path | None = None) -> Path:
+    """写出完整内容看板到 case 目录：固定盘列与属性已填；其余主表列与附录留空。"""
+    out_dir = case_dir or ensure_case_dir(report)
+    path = out_dir / "看板.md"
+    by_pos = {int(line["position"]): line for line in report.lines}
+    rows_md: list[str] = []
     for pos in range(6, 0, -1):
-        name = POS_NAMES[pos]
+        line = by_pos[pos]
+        change = line.get("change_note") or ("—" if line.get("motion") == "静" else "")
+        branch_el = f"{line.get('branch') or ''}{line.get('element') or ''}"
+        # 18 列：开案填固定盘；暗动/阴阳动/身份/六神/月令/日月/旬空/伏神/冲合留空
         rows_md.append(
-            f"| {name} | ✓ | ✓ | ✓ | ✓ | ✓ |  | ✓ | ✓ |  |  |  |  |"
+            "| "
+            + " | ".join(
+                [
+                    POS_NAMES[pos],
+                    _md_cell(line.get("shi_ying")),
+                    _md_cell(line.get("line_title")),
+                    _md_cell(line.get("motion")),
+                    "",  # 暗动
+                    "",  # 阴/阳动
+                    _md_cell(change),
+                    _md_cell(line.get("relative")),
+                    "",  # 爻身份
+                    "",  # 六神
+                    _md_cell(branch_el),
+                    _md_cell(line.get("role")),
+                    "",  # 月令旺衰
+                    "",  # 月建影响
+                    "",  # 日辰影响
+                    "",  # 旬空
+                    "",  # 伏神
+                    "",  # 冲合·墓绝
+                ]
+            )
+            + " |"
         )
+    focus_json = json.dumps(report.yongshen_focus, ensure_ascii=False)
+    question = report.question or "—"
     body = "\n".join(
         [
             f"# 看板 · {report.base_name}",
             "",
-            f"> record_id={record_id} · 本卦={report.base_name} · 变卦={report.changed_name} · move_mask={report.move_mask}",
-            f"> 用神={report.yongshen} · 原={report.yuanshen} · 忌={report.jishen} · 仇={report.choushen} · 闲={report.xianshen}",
-            f"> 月建={report.month_branch or '—'} · 日辰={report.day_ganzhi or '—'} · case={report.case_tag or '—'}",
+            (
+                f"> 本卦={report.base_name}（id={report.hexagram_id}） · "
+                f"变卦={report.changed_name}（id={report.changed_id}） · "
+                f"move_mask={report.move_mask}"
+            ),
+            (
+                f"> 宫={report.palace or '—'}·{report.palace_element or '—'} · "
+                f"世爻位={report.shi_line or '—'} · 应爻位={report.ying_line or '—'}"
+            ),
+            (
+                f"> 用神={report.yongshen} · 原={report.yuanshen} · "
+                f"忌={report.jishen} · 仇={report.choushen} · 闲={report.xianshen}"
+            ),
+            (
+                f"> 月建={report.month_branch or '—'} · "
+                f"日辰={report.day_ganzhi or '—'} · "
+                f"case={report.case_tag or '—'}"
+            ),
+            f"> 所问={question} · 占次出处=—",
+            f"> yongshen_focus={focus_json}",
             f"> 来源：`database/start_case.py` · backend={report.backend}",
-            "> 格内仅进度标记；内容查 `gua_record_yao`；进度止于 Skill3（属性已 ✓，日月未做）",
             "",
-            "| 爻位 | 是否（世/应） | 爻名 | 爻位（动/静） | 动变情况 | 六亲 | 六神 | 地支五行 | 属性（用/原/忌/仇） | 月建影响（做了什么） | 日辰影响（做了什么） | 旬空 | 冲合·墓绝 |",
-            "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+            BOARD_HEADER,
+            BOARD_SEP,
             *rows_md,
             "",
+            BOARD_APPENDICES,
         ]
     )
     path.write_text(body, encoding="utf-8")
     return path
 
 
-def write_session(report: CheckReport, record_id: int, board_path: Path) -> Path:
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+def write_session(report: CheckReport, board_path: Path) -> Path:
+    case_dir = board_path.parent
+    path = case_dir / "session.json"
     payload = {
-        "record_id": record_id,
         "case_tag": report.case_tag,
+        "case_dir": str(case_dir.as_posix()),
         "base_hexagram_id": report.hexagram_id,
         "base_name": report.base_name,
         "changed_hexagram_id": report.changed_id,
@@ -588,6 +681,7 @@ def write_session(report: CheckReport, record_id: int, board_path: Path) -> Path
         "month_branch": report.month_branch,
         "day_ganzhi": report.day_ganzhi,
         "question": report.question,
+        "note_extra": report.note_extra,
         "board_path": str(board_path.as_posix()),
         "backend": report.backend,
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -595,9 +689,8 @@ def write_session(report: CheckReport, record_id: int, board_path: Path) -> Path
         "pipeline_stop": "3-Yongshen",
         "next_skills": ["4-List"],
         "done_skills": ["1-Identify(等效自检)", "2-Record", "3-Yongshen"],
+        "storage": "board_md",
     }
-    prefix = f"{report.case_tag}_" if report.case_tag else ""
-    path = OUTPUT_DIR / f"session_{prefix}record{record_id}_mask{report.move_mask}.json"
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     return path
 
@@ -684,7 +777,7 @@ def resolve_hexagram_id(db: Db, *, hexagram_id: int | None, name: str | None) ->
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        description="天青开案自检：校验本卦 id/名 + 变爻 + 用神（默认官鬼），通过后落库并写出看板/交接文件",
+        description="天青开案自检：校验本卦 id/名 + 变爻 + 用神（默认官鬼），通过后写出完整看板 MD 与 session",
     )
     p.add_argument("--hexagram", "-H", type=int, help="本卦 hexagram_id（1–64）")
     p.add_argument("--name", "-N", help="本卦全名（与 --hexagram 二选一；同时给时以 id 为准）")
@@ -701,10 +794,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--question", "-q", default=None, help="所问（可选）")
     p.add_argument("--month", help="月建地支（可选）")
     p.add_argument("--day", help="日辰干支（可选，旬空需干支）")
-    p.add_argument("--case-tag", help="案例标签，写入 note 与看板文件名（如 book2）")
-    p.add_argument("--note", default=None, help="附加说明写入 gua_record.note")
-    p.add_argument("--dry-run", action="store_true", help="只自检，不写库、不写看板")
-    p.add_argument("--yes", action="store_true", help="通过后不询问直接写入")
+    p.add_argument("--case-tag", help="案例标签，写入看板文件名与 session（如 book2）")
+    p.add_argument("--note", default=None, help="附加说明写入 session.note_extra")
+    p.add_argument("--dry-run", action="store_true", help="只自检，不写看板与 session")
+    p.add_argument("--yes", action="store_true", help="通过后不询问直接写看板")
     p.add_argument("--no-fallback", action="store_true", help="云库失败时不回退本地临时库")
     return p
 
@@ -760,35 +853,28 @@ def main(argv: list[str] | None = None) -> int:
         if not report.ok:
             return 1
 
-        can_write = db.table_exists("gua_record") and db.table_exists("gua_record_yao")
         if args.dry_run:
-            print("dry-run：未写库。自检通过，可去掉 --dry-run 开案。")
+            print("dry-run：未写看板。自检通过，可去掉 --dry-run 开案。")
             return 0
 
-        if not can_write:
-            print("自检通过，但当前库无占测表，无法开案落库。", file=sys.stderr)
-            return 2
-
         if db.cleanup is not None:
-            print("当前为临时本地库：写入会在进程结束时丢失。请连云库或固定 ref_gua.sqlite3。")
-            if not args.yes:
-                print("开案中止（临时库）。使用云库或 --yes 强制（仍会随进程删除）。", file=sys.stderr)
-                return 2
+            print("当前为临时本地库：固定盘自检可用；看板与 session 仍会写入 output/。")
 
         if not args.yes and sys.stdin.isatty():
-            ans = input("自检通过。写入 gua_record 并生成看板？[Y/n] ").strip().lower()
+            ans = input("自检通过。生成完整看板 MD 与 session？[Y/n] ").strip().lower()
             if ans in {"n", "no"}:
                 print("已取消写入。")
                 return 0
 
-        record_id = persist(db, report)
-        board_path = write_board(report, record_id)
-        session_path = write_session(report, record_id, board_path)
+        case_dir = ensure_case_dir(report)
+        board_path = write_board(report, case_dir)
+        session_path = write_session(report, board_path)
         print()
-        print(f"开案成功 record_id={record_id}")
+        print("开案成功（看板 MD 主存储）")
+        print(f"目录：{case_dir}")
         print(f"看板：{board_path}")
         print(f"交接：{session_path}")
-        print("后续 skill 请以该 record_id 为准。")
+        print("后续 skill 请以该目录 / 看板路径为准。")
         return 0
     finally:
         db.close()

@@ -6,7 +6,7 @@
 
 | 脚本 | 作用 |
 | --- | --- |
-| `run_book_to_skill3.py` | 53 书例正式取用神 → 开案落库 → 看板（止于 Skill3） |
+| `run_book_to_skill3.py` | 53 书例正式取用神 → 开案写看板 MD（止于 Skill3） |
 | `check_book30.py` | 应期 30 例查表断言（Identify / Yongshen / Strength SQL + forces 口径） |
 | `check_yongshen_vs_book.py` | 对照 Skill3 结果的 用/原/忌/仇/闲 与书侧是否一致 |
 

@@ -1,11 +1,11 @@
-"""《增删卜易》全部书例正式跑到 Skill3：取用神 → start_case 落库 → 看板。
+"""《增删卜易》全部书例正式跑到 Skill3：取用神 → start_case 写看板 MD。
 
 取用规则对齐 jingfang-02-focus：
   ① 按所问对象取六亲；② 自占 / 再占看世爻六亲；③ 无亲属名分看应；
   ④ 两现时优先临月建、动爻、不空。
 
 用法：
-  python tests/run_book_to_skill3.py              # 云库正式写入
+  python tests/run_book_to_skill3.py              # 写看板 + session
   python tests/run_book_to_skill3.py --dry-run    # 只自检
   python tests/run_book_to_skill3.py --ids 2,27
 """
@@ -30,7 +30,6 @@ if str(ROOT) not in sys.path:
 from database.start_case import (  # noqa: E402
     open_db,
     parse_moves,
-    persist,
     print_report,
     run_checks,
     write_board,
@@ -321,26 +320,28 @@ def open_one(db, case: dict, *, dry_run: bool) -> dict:
         print(f"#book{cid} DRY {name} mask={mask} 用={yong}@{focus.get('position')} | {focus['reason']}")
         return out
 
-    record_id = persist(db, report)
-    board_path = write_board(report, record_id)
-    session_path = write_session(report, record_id, board_path)
+    from database.start_case import ensure_case_dir
+
+    case_dir = ensure_case_dir(report)
+    board_path = write_board(report, case_dir)
+    session_path = write_session(report, board_path)
     out.update(
         {
             "ok": True,
-            "record_id": record_id,
+            "case_dir": str(case_dir.as_posix()),
             "board": str(board_path.as_posix()),
             "session": str(session_path.as_posix()),
         }
     )
     print(
-        f"#book{cid} OK record={record_id} {name}→{report.changed_name} "
+        f"#book{cid} OK dir={case_dir.name} {name}→{report.changed_name} "
         f"用={yong} 原={report.yuanshen} 忌={report.jishen} 仇={report.choushen} | {focus['reason']}"
     )
     return out
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="书例全量正式开案到 Skill3")
+    ap = argparse.ArgumentParser(description="书例全量正式开案到 Skill3（写看板 MD）")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--ids", help="只跑这些 id，逗号分隔")
     ap.add_argument("--no-fallback", action="store_true")
@@ -359,8 +360,7 @@ def main() -> int:
     results = []
     try:
         if db.cleanup is not None and not args.dry_run:
-            print("拒绝：当前为临时库，正式写入请连云库。", file=sys.stderr)
-            return 2
+            print("提示：当前为临时库；固定盘自检可用，看板仍写入 output/。")
         for case in cases:
             try:
                 results.append(open_one(db, case, dry_run=args.dry_run))
@@ -390,7 +390,7 @@ def main() -> int:
         "",
         f"- 合计 {len(results)} · 成功 {ok_n} · 失败 {len(fail)} · dry_run={args.dry_run}",
         "",
-        "| # | 问事 | 用神 | 原 | 忌 | 仇 | record_id | 取用依据 |",
+        "| # | 问事 | 用神 | 原 | 忌 | 仇 | 目录 | 取用依据 |",
         "| --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for r in results:
@@ -401,10 +401,12 @@ def main() -> int:
             continue
         roles = r.get("roles") or {}
         focus = r.get("focus") or {}
+        case_dir = r.get("case_dir") or r.get("board") or ("dry" if r.get("dry_run") else "")
+        dir_cell = Path(case_dir).name if case_dir and case_dir != "dry" else case_dir
         lines.append(
             f"| {r['id']} | {r.get('q')} | {roles.get('用')}@{focus.get('position') or '伏?'} | "
             f"{roles.get('原')} | {roles.get('忌')} | {roles.get('仇')} | "
-            f"{r.get('record_id') or 'dry'} | {focus.get('reason','')} |"
+            f"{dir_cell} | {focus.get('reason','')} |"
         )
     md.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
