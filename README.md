@@ -36,7 +36,7 @@ tianqing/
 │   ├── 2-Record/             # 【后备】手写完整看板 MD
 │   ├── 3-Yongshen/           # 用神 → 原 / 忌 / 仇（写看板）
 │   ├── 4-List/               # 月令、月建、日辰、旬空（写看板）
-│   ├── 5-Dongyao/            # 动爻、伏神、六神等（写看板）
+│   ├── 5-Dongyao/            # 动爻、伏神、日冲等（写看板）
 │   └── 6-Influence/          # 综合证据、待核和结论（写看板）
 ├── reference/增删卜易/        # 原文全文、分卷、书例切分（见下文）
 ├── output/                   # 认卦；每案目录 时间戳_本卦_变卦/（看板.md + session.json）
@@ -139,7 +139,7 @@ python tests/check_book30.py
 | `2-Record` | 【后备】手写完整看板 MD |
 | `3-Yongshen` | 用神 / 原忌仇 → 看板 |
 | `4-List` | 月令、月建、日辰、旬空 → 看板 |
-| `5-Dongyao` | 动爻、伏神、六神等 → 看板 |
+| `5-Dongyao` | 动爻、伏神、日冲等 → 看板 |
 | `6-Influence` | 综合结论与依据 → 附录 K |
 
 认卦冲突写 `output/认卦_*.md` 并停在认卦。无冲突后开案生成 `看板.md` 与 `session.json`。按看板进度执行 `3-Yongshen`、`4-List`、`5-Dongyao`、`6-Influence`。开案已核实主用爻及依据时，可从 `4-List` 开始。
@@ -151,7 +151,7 @@ python -m database.board_progress status "<看板路径>"
 python -m database.board_progress finish "<看板路径>" 4
 ```
 
-`finish` 的末尾编号为本次完成的步骤（3–6）。可附 `--pending "待核原因"`。只有日支时照常记录日辰对爻，旬空和六神待核。各步落点见 [`skills/0-Board/SKILL.md`](skills/0-Board/SKILL.md)。
+`finish` 的末尾编号为本次完成的步骤（3–6）。可附 `--pending "待核原因"`。只有日支时照常记录日辰对爻，旬空待核。各步落点见 [`skills/0-Board/SKILL.md`](skills/0-Board/SKILL.md)。
 
 ## 配置说明
 

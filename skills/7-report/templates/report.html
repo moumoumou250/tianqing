@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>京房 · 白话解读</title>
+<style>
+:root{color-scheme:light;--paper:#f6f3e9;--card:#fffdf7;--ink:#243b32;--muted:#52645a;--line:#dedfd1;--jade:#24483c;--rust:#9e412b;--rust-bg:#f8e9df}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Microsoft YaHei","PingFang SC",sans-serif}
+main{max-width:1140px;margin:auto;padding:24px 34px 54px}
+h1,h2,h3,.brand{font-family:"Noto Serif SC","Songti SC",SimSun,serif}
+h1,h2,h3,p{margin:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{font-size:24px;font-weight:bold;letter-spacing:.08em}
+:focus-visible{outline:3px solid #b76d34;outline-offset:2px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.reading-info{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0 0 16px;padding:12px 18px}
+.reading-info div{display:flex;flex-wrap:wrap;gap:0 8px}
+.reading-info .question{flex-basis:100%;font-weight:bold;overflow-wrap:anywhere}
+.reading-info dt{color:var(--muted)}
+.reading-info dd{margin:0;min-width:0}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:18px;padding:24px 30px;background:#1d3b34;background-image:radial-gradient(ellipse at 75% 110%,#386455,transparent 70%);color:#fff9ea}
+.identity{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.identity small{color:#ded6b6;letter-spacing:.13em}
+.hero h1{font-size:clamp(25px,4vw,43px);line-height:1.3;letter-spacing:.06em;margin:3px 0 6px}
+.hero p{color:#e4eadd;font-size:13px}
+.symbol{display:grid;gap:5px;color:#e5c994}
+.bar{display:inline-block;width:38px;height:6px;border-radius:1px;background:currentColor;flex:none}
+.symbol .bar{width:58px}
+.bar.yin{background:linear-gradient(to right,currentColor 42%,transparent 42% 58%,currentColor 58%)}
+.symbol .bar.hot{color:#ffd4ae}
+.arrow{color:#ecd1a4;font-size:23px}
+.report-body{padding:18px 24px 22px}
+.section-title{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:10px}
+.section-title h2{font-size:25px}
+.muted{color:var(--muted);font-size:13px}
+.sec-note{margin:0;color:var(--muted);font-size:12.5px}
+section.block{margin-top:22px}
+section.block:first-of-type{margin-top:6px}
+.block-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.block-head h3{font-size:20px}
+.block-head .rank{display:inline-block;padding:1px 8px;border-radius:5px;background:var(--jade);color:#fffdf7;font-size:12px;font-weight:700}
+.block-head .rank.top{background:var(--rust)}
+.block-lead{margin:0 0 10px;color:var(--muted);font-size:13px}
+/* ① 节强调面板 */
+.hero-block{background:#1d3b34;background-image:radial-gradient(ellipse at 80% 120%,#386455,transparent 75%);border-radius:12px;padding:16px 18px;color:#fff9ea}
+.hero-block .item{background:rgba(255,253,247,.96);color:var(--ink)}
+.hero-block .block-lead{color:#c9d6cd}
+.items{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:170px 1fr;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fffef9}
+.item[data-key="用神"]{background:#f2f7ef;border-color:#c7d8c6;box-shadow:inset 3px 0 #487259}
+.item-h{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.item .tag{font-size:14px;font-weight:700;color:var(--jade)}
+.item .obj{font-size:12.5px;color:var(--muted)}
+.item ul{margin:0;padding-left:1.15em;font-size:14px;line-height:1.7}
+.item li+li{margin-top:3px}
+.force{display:inline-block;padding:2px 7px;border-radius:5px;font-weight:700;font-size:12px;background:#eceee6;color:#4b5a51}
+.force[data-f="有力"],.force[data-f="旺"],.force[data-f="有气"],.force[data-f="成立"]{background:#dfeee4;color:#1f5138}
+.force[data-f="无力"],.force[data-f="衰"],.force[data-f="偏弱"],.force[data-f="有名无实"]{background:#f7edd9;color:#8a5a1e}
+.force[data-f="待核"]{background:#eceee6;color:#4b5a51}
+.force small{font-weight:400;opacity:.85}
+/* 低影响条目：默认折叠，点击展开 */
+.item-detail{min-width:0}
+.item-toggle,.layer-toggle,.judge-toggle{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.item-toggle{width:100%}
+.judge-toggle{display:inline-flex;align-items:center;gap:7px;margin-left:auto}
+.item-toggle:hover .toggle-hint,.item-toggle:focus-visible .toggle-hint,
+.layer-toggle:hover .toggle-hint,.layer-toggle:focus-visible .toggle-hint,
+.judge-toggle:hover .toggle-hint,.judge-toggle:focus-visible .toggle-hint{color:var(--rust)}
+.chev{display:inline-block;width:0;height:0;border:5px solid transparent;border-top:6px solid currentColor;opacity:.55;transition:transform .18s ease}
+[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.toggle-hint{font-size:12px;color:var(--muted);text-decoration:underline dotted;text-underline-offset:3px}
+.item.minor{border-style:dashed}
+.item.minor.expanded{border-style:solid}
+.layer-toggle{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+/* 白话对照：原文小字 */
+.raw{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.scroll{overflow-x:auto}
+table.grid{width:100%;border-collapse:collapse;text-align:left;font-size:14px}
+table.grid th,table.grid td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.grid thead th{background:#edf0e7;color:#41564b;font-weight:bold;font-size:13px;white-space:nowrap}
+.mv{display:inline-block;padding:0 5px;border-radius:4px;background:#f1d8ca;color:#86341f;font-weight:700;font-size:11.5px}
+.mv.dark{background:#dce8dd;color:#1f5138}
+.badge{display:inline-block;padding:0 5px;border-radius:4px;font-size:11.5px;font-weight:700;background:#e6eee2;color:#345344}
+.badge.warn{background:#f7edd9;color:#8a5a1e}
+.dash{color:#a9b3ab}
+/* 六爻判断表（白话版默认整表折叠） */
+.judge-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:11px;background:var(--card)}
+.judge-table{border-collapse:separate;border-spacing:0;width:100%;min-width:1240px;font-size:13px;line-height:1.55}
+.judge-table thead th{position:sticky;top:0;z-index:3;background:#28493d;color:#fffdf7;font-weight:600;text-align:left;padding:9px 10px;white-space:nowrap;font-size:12px;border-bottom:0}
+.judge-table thead th small{display:block;font-weight:400;color:#c9d6cd;font-size:10.5px}
+.judge-table tbody th,.judge-table tbody td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.judge-table tbody th{position:sticky;left:0;z-index:2;background:var(--card);text-align:left;font-weight:700;white-space:nowrap;box-shadow:1px 0 var(--line)}
+.judge-table tbody td{min-width:5.5em}
+.judge-table td.wrap{min-width:11em;max-width:22em;white-space:normal;overflow-wrap:anywhere}
+.judge-table tbody tr:nth-child(even) th,.judge-table tbody tr:nth-child(even) td{background:#f8f8f2}
+.judge-table tbody tr[data-key="用神"] th,.judge-table tbody tr[data-key="用神"] td{background:#e9f0e6}
+.judge-table tbody tr[data-key="用神"] th{box-shadow:inset 3px 0 #487259,1px 0 var(--line)}
+.judge-table tbody tr[data-key="世"] th,.judge-table tbody tr[data-key="世"] td,
+.judge-table tbody tr[data-key="应"] th,.judge-table tbody tr[data-key="应"] td{background:#faf5e8}
+.judge-table tbody tr[data-key="用神"][data-shi] th,.judge-table tbody tr[data-key="用神"][data-shi] td{background:#e6efe2}
+.pos b{font-size:13px}
+.pos i{display:block;font-style:normal;color:var(--muted);font-size:10.5px}
+.badge.role{background:#24483c;color:#fffdf7}
+.void-cell{color:#8a5a1e;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:9px 2px 0;font-size:12px;color:var(--muted)}
+.legend b{color:var(--ink);font-weight:700}
+/* ④ 分层卡 */
+.layers{display:grid;gap:7px;list-style:none;margin:0;padding:0}
+.layers li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fffef9}
+.layer-status{display:inline-block;padding:1px 5px;border-radius:4px;background:#eeeee7;color:#45574b;text-align:center;font-size:12px;font-weight:700}
+.layer-status.met{background:#dfeee4;color:#22543c}
+.layer-status.waiting{background:#f5ebd6;color:#714b21}
+.layer-status.unlikely{background:var(--rust-bg);color:#86341f}
+.layer-condition{display:block;color:var(--muted);margin-top:2px;font-size:13px}
+/* ⑤ 世用卡 */
+.shiyong-card{padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--jade);border-radius:0 10px 10px 0;background:#f2f7ef}
+.shiyong-card .relation{display:inline-block;margin-bottom:8px;padding:2px 9px;border-radius:5px;background:var(--jade);color:#fffdf7;font-weight:700;font-size:13px}
+.shiyong-card ul{margin:0;padding-left:1.15em;font-size:14px;line-height:1.75}
+.shiyong-card p.takeaway{margin:8px 0 0;font-weight:700}
+/* 术语小词典 */
+.glossary{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 16px;margin:0;padding:12px 14px;list-style:none;border:1px solid var(--line);border-radius:10px;background:#fffef9;font-size:13px}
+.glossary li{display:flex;gap:8px;align-items:baseline;min-width:0}
+.glossary b{color:var(--jade);white-space:nowrap;font-weight:700}
+.glossary span{color:var(--muted);overflow-wrap:anywhere}
+.source{margin-top:14px;color:var(--muted);font-size:12px}
+[hidden]{display:none!important}
+@media(max-width:760px){main{padding:14px 12px 30px}.hero{padding:18px 15px;gap:10px;grid-template-columns:minmax(0,1fr)}.identity{gap:7px}.hero h1{letter-spacing:0;font-size:clamp(17px,4.6vw,29px)}.hero p{font-size:11px}.symbol .bar{width:26px;height:4px}.symbol{gap:4px}.report-body{padding:14px}.item{grid-template-columns:1fr;gap:8px}.layers li{grid-template-columns:1fr}.brand{font-size:19px}.judge-toggle{margin-left:0}}
+@media print{body{background:white}main{max-width:none;padding:0}.panel{break-inside:avoid}.hero,.hero-block{print-color-adjust:exact}.item-detail,.layer-condition,.judge-fold{display:block!important}.toggle-hint,.chev{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span class="brand">京房 · 白话解读</span></div>
+
+  <dl class="panel reading-info" aria-label="排盘资料">
+    <div class="question"><dt>所问事项</dt><dd id="question"></dd></div>
+    <div><dt>月建</dt><dd id="month"></dd></div>
+    <div><dt>日辰</dt><dd id="day"></dd></div>
+    <div><dt>主用神</dt><dd id="primary"></dd></div>
+  </dl>
+
+  <article class="panel">
+    <header class="hero" id="hero"></header>
+    <div class="report-body">
+
+      <!-- 专业依据 · 六爻判断表（白话版默认整表折叠） -->
+      <section class="block" aria-labelledby="judge-title">
+        <div class="block-head">
+          <h3 id="judge-title">专业依据 · 六爻判断表</h3>
+          <span class="sec-note">给想细究的人看：十二列完整判断依据</span>
+          <button type="button" class="judge-toggle" data-collapse-toggle aria-expanded="false" aria-controls="judge-fold" aria-label="展开六爻判断表">
+            <span class="toggle-hint" data-open="展开判断表" data-close="收起判断表">展开判断表</span><span class="chev" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="judge-fold" id="judge-fold" hidden>
+          <div class="judge-scroll" tabindex="0" role="region" aria-labelledby="judge-title">
+            <table class="judge-table" id="judge-table"></table>
+          </div>
+          <div class="legend">
+            <span><b>临</b> 同支</span><span><b>生 / 克</b> 月日对爻</span><span><b>月破</b> 被月建冲掉</span>
+            <span><b>日冲</b> 静爻偏散、动爻不散</span><span><b>○</b> 明动</span><span><b>●</b> 暗动</span>
+            <span><b>—</b> 本来没有这一项</span><span><b>待核</b> 记录未判</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ① 日月建（最重要） -->
+      <section class="block" aria-labelledby="s1-title">
+        <div class="block-head"><span class="rank top">第一</span><h3 id="s1-title">① 先看「天气」：这个月和今天，各角色有没有劲儿</h3></div>
+        <div class="hero-block">
+          <p class="block-lead">月建和日辰就像「当季的天气」，先决定每个角色今天有没有劲儿。要看的对象（用神）、帮它的（原神）、克它的（忌神）、帮忌神起哄的（仇神），都要先过这一关。当下没劲儿、说不上话的条目默认折叠，点击条目或「展开详情」查看完整判断。</p>
+          <div class="items" id="riyue-items"></div>
+        </div>
+      </section>
+
+      <!-- ② 变爻回头 -->
+      <section class="block" aria-labelledby="s2-title">
+        <div class="block-head"><span class="rank">第二</span><h3 id="s2-title">② 再看「变身」：动爻变出来的爻，是帮忙还是拖后腿</h3></div>
+        <p class="block-lead">动爻会「变身」。变出来的爻只影响它自己那一格：是回头帮它一把，还是回头拖它后腿，直接决定这个动爻最后还有没有劲儿。</p>
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="s2-title">
+          <table class="grid" id="huitou-table"></table>
+        </div>
+      </section>
+
+      <!-- ③ 动爻生克冲合 -->
+      <section class="block" aria-labelledby="s3-title">
+        <div class="block-head"><span class="rank">第三</span><h3 id="s3-title">③ 再看「动作」：动起来的爻去帮谁、去压谁</h3></div>
+        <p class="block-lead">动起来的爻才有「行动力」，能去帮（生）或去压（克）别的爻；被日辰冲醒的静爻也算动了（暗动）。○ 明动 · ● 暗动。</p>
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="s3-title">
+          <table class="grid" id="dongyao-table"></table>
+        </div>
+      </section>
+
+      <!-- ④ 原忌仇实效 -->
+      <section class="block" aria-labelledby="s4-title">
+        <div class="block-head"><span class="rank">第四</span><h3 id="s4-title">④ 下结论：帮手帮不帮得上，对手伤不伤得到</h3></div>
+        <p class="block-lead">「天气」和「动作」都看完之后下结论：帮忙的到底帮不帮得上、捣乱的到底伤不伤得到——光有说法、没有力气的，一律不算数。说不上话的条目默认折叠，点击可展开依据。</p>
+        <ul class="layers" id="yuanjichou-layers"></ul>
+      </section>
+
+      <!-- ⑤ 世用关系 -->
+      <section class="block" aria-labelledby="s5-title">
+        <div class="block-head"><span class="rank">第五</span><h3 id="s5-title">⑤ 最后看「你」：你和事情的关键站在哪一边</h3></div>
+        <p class="block-lead">世爻代表问卦的「你」。看看你（世）和事情的关键（用神）是站在一边，还是互相打架。</p>
+        <div class="shiyong-card" id="shiyong-card"></div>
+      </section>
+
+      <!-- 术语小词典 -->
+      <section class="block" aria-labelledby="glossary-title" id="glossary-block">
+        <div class="block-head"><h3 id="glossary-title">术语小词典</h3><span class="sec-note">本卦用到的术语，对照白话</span></div>
+        <ul class="glossary" id="glossary-list"></ul>
+      </section>
+
+      <p class="source" id="source"></p>
+      <p class="source" id="disclaimer"></p>
+    </div>
+  </article>
+</main>
+
+<script id="report-data" type="application/json">{
+  "_comment": "数据契约：question/month/day/primary 占头；chart 卦符；judgeTable 判断表（默认整表折叠）；sections 五节；glossary[{term,plain}] 术语小词典。lines/condition 可写字符串，或 {plain, raw}（白话为主、原文小字附后）。折叠规则：① 节 force 为「无力/有名无实」、④ 节 status_kind 为 unlikely 默认折叠，可选 minor:true/false 逐条覆盖。force 徽章：有力/旺/有气/成立=绿，无力/衰/偏弱/有名无实=赭，待核=灰。",
+  "question": "事业卦中官鬼用神的旺衰与动变如何？",
+  "month": "亥",
+  "day": "丙午",
+  "baseName": "天火同人",
+  "changedName": "天山遁",
+  "baseId": 13,
+  "changedId": 33,
+  "primary": "三爻 · 官鬼己亥水（持世）",
+  "chart": {
+    "base": {"polarity": ["阳","阴","阳","阳","阳","阳"], "moving": [1]},
+    "changed": {"polarity": ["阴","阴","阳","阳","阳","阳"]}
+  },
+  "judgeTable": {
+    "_comment": "六爻判断表：rows 按初→上顺序存储，页面按上→初渲染。默认整表折叠。",
+    "rows": [
+      {"pos": 1, "pos_label": "初爻", "line_title": "初九", "move_kind": "明动", "relative": "父母", "stem_branch_element": "己卯木", "attrs": "—",
+       "month_effect": "亥月生卯木，相", "day_effect": "午日与卯无冲合", "void": "空（甲辰旬，寅卯空）",
+       "change": "化丙辰土 · 子孙；动克变", "clash": "克二爻丑土；克上爻戌土，兼卯戌六合；受三爻亥水生",
+       "state": "明动旬空，旺动之空", "force": "有气", "force_note": "待出空", "key": ""},
+      {"pos": 2, "pos_label": "二爻", "line_title": "六二", "move_kind": "静", "relative": "子孙", "stem_branch_element": "己丑土", "attrs": "忌神",
+       "month_effect": "亥月休囚", "day_effect": "午日生丑土", "void": "不空",
+       "change": "—", "clash": "初爻卯动：卯木克丑土（待出空）",
+       "state": "静忌", "force": "偏弱", "force_note": "月休得日生", "key": ""},
+      {"pos": 3, "pos_label": "三爻", "line_title": "九三", "move_kind": "静", "relative": "官鬼", "stem_branch_element": "己亥水", "attrs": "用神·世",
+       "month_effect": "临月，旺", "day_effect": "午日与亥无冲合；亥水克午火，日辰对用神无直接生扶或克制", "void": "不空",
+       "change": "—", "clash": "生初爻卯木（世用向外泄气）",
+       "state": "临月有根，不空不破", "force": "有力", "force_note": "临月旺", "key": "用神", "shi": true},
+      {"pos": 4, "pos_label": "四爻", "line_title": "九四", "move_kind": "静", "relative": "兄弟", "stem_branch_element": "壬午火", "attrs": "仇神",
+       "month_effect": "亥月受克；午火绝于亥，临绝", "day_effect": "临午日", "void": "不空",
+       "change": "—", "clash": "—",
+       "state": "静，克原生忌方向保留", "force": "无力", "force_note": "月克临绝", "key": ""},
+      {"pos": 5, "pos_label": "五爻", "line_title": "九五", "move_kind": "静", "relative": "妻财", "stem_branch_element": "壬申金", "attrs": "原神",
+       "month_effect": "亥月休囚", "day_effect": "午日克申金", "void": "不空",
+       "change": "—", "clash": "—",
+       "state": "静，生水方向保留", "force": "无力", "force_note": "月休日克", "key": ""},
+      {"pos": 6, "pos_label": "上爻", "line_title": "上九", "move_kind": "静", "relative": "子孙", "stem_branch_element": "壬戌土", "attrs": "应·忌神",
+       "month_effect": "亥月休囚", "day_effect": "午日生戌土", "void": "不空",
+       "change": "—", "clash": "初爻卯动：卯木克戌土，兼卯戌六合（待出空）",
+       "state": "静忌，应爻", "force": "偏弱", "force_note": "月休得日生", "key": "应"}
+    ]
+  },
+  "sections": {
+    "riyue": [
+      {"key": "用神", "tag": "用神（要看的对象）", "object": "三爻 · 官鬼己亥水（持世）", "force": "有力", "force_note": "正当季、站得稳",
+       "lines": [
+         {"plain": "这个月正当季，用神劲头足、站得稳。", "raw": "月令旺衰：旺——亥月当令，同支临月"},
+         {"plain": "月建（这个月的天气）跟它同气，等于给它撑腰。", "raw": "月建影响：临月"},
+         {"plain": "今天的日子不帮它也不压它。", "raw": "日辰影响：午日与亥无冲合；亥水克午火，日辰对用神无直接生扶或克制"},
+         {"plain": "没有轮空（旬空），也没被月、日冲垮。", "raw": "旬空：不空；无月破、日破"}
+       ]},
+      {"key": "原神", "tag": "原神（帮手）", "object": "五爻 · 妻财壬申金", "force": "无力", "force_note": "没力气、又没动作",
+       "lines": [
+         {"plain": "帮手这个月不得时令，没什么力气。", "raw": "月令旺衰：休囚"},
+         {"plain": "月建让它泄气，帮不上忙。", "raw": "月建影响：亥月泄气，无月合月冲"},
+         {"plain": "今天的日子还压着它（午日克申金）。", "raw": "日辰影响：午日克申金"},
+         {"plain": "没有轮空；帮用神的方向还在，但眼下使不上劲。", "raw": "旬空：不空；金生水方向保留，但当下助力弱"}
+       ]},
+      {"key": "忌神", "tag": "忌神（对手）", "object": "二爻 · 子孙己丑土 ／ 上爻 · 子孙壬戌土（应）", "force": "偏弱", "force_note": "没力气，今天补了一点",
+       "lines": [
+         {"plain": "两个对手这个月都不得时令。", "raw": "月令旺衰：两土皆亥月休囚"},
+         {"plain": "月建没把它们冲垮。", "raw": "月建影响：无月破"},
+         {"plain": "今天的日子给它们补了点劲（午日生土）。", "raw": "日辰影响：午日生丑土、戌土"},
+         {"plain": "没有轮空；但都是静爻、没被日子冲醒，暂时动不了。", "raw": "旬空：不空；静而未逢日冲"}
+       ]},
+      {"key": "仇神", "tag": "仇神（对手的帮手）", "object": "四爻 · 兄弟壬午火", "force": "无力", "force_note": "被月克、落绝地",
+       "lines": [
+         {"plain": "对手的帮手这个月被克，还落进了绝地。", "raw": "月令旺衰：亥月受克；月建影响：午火绝于亥，临绝"},
+         {"plain": "今天的日子跟它同气，挽回一点。", "raw": "日辰影响：临午日"},
+         {"plain": "没有轮空；是静爻，压帮手、助对手的方向保留，但成不了事。", "raw": "旬空：不空；静，克原生忌的方向保留但不作明动来源"}
+       ]}
+    ],
+    "huitou": {
+      "rows": [
+        {"dong": "初爻 · 己卯木父母（○ 自己动起来，但正轮空）", "bian": "丙辰土 · 子孙", "effect": "动克变——变身后的土被它自己克", "detail": "变身只落在初爻这一格，得今天日子所生，不轮空、不被冲垮；没有进退、化墓化绝", "result": "变身只影响初爻自己，不改变用神的旺衰"}
+      ],
+      "empty": "本卦安静、没有动爻，「变身」这一节用不上。"
+    },
+    "dongyao": {
+      "rows": [
+        {"actor": "初爻 · 卯木", "kind": "明动", "target": "三爻 · 用神亥水", "effect": "用神生它——事情的关键在往外泄力；两者没有冲合", "status": "待出空", "status_kind": "waiting"},
+        {"actor": "初爻 · 卯木", "kind": "明动", "target": "二爻 · 忌神丑土", "effect": "它去克对手丑土", "status": "成立", "status_kind": "met"},
+        {"actor": "初爻 · 卯木", "kind": "明动", "target": "上爻 · 忌神戌土", "effect": "它去克对手戌土，另带一层合的关系", "status": "成立", "status_kind": "met"}
+      ],
+      "empty": "没有动爻（含暗动），这一节用不上。"
+    },
+    "yuanjichou": [
+      {"name": "帮手申金，能不能真帮上用神", "status": "有名无实", "status_kind": "unlikely",
+       "condition": {"plain": "这个月没力气、今天还被压着，又是静爻——帮的方向在，眼下帮不上。", "raw": "亥月休囚、午日受克且静——生水的方向保留，当前不能实生用神。"}},
+      {"name": "对手丑土／戌土，能不能真伤到用神", "status": "有名无实", "status_kind": "unlikely",
+       "condition": {"plain": "对手不得时令又没动作，今天虽补了点劲，但压不过正当季的用神；克的关系保留。", "raw": "月休而静，虽得午日生，当下缺少足以压过临月旺水的动克证据；克的关系保留。"}},
+      {"name": "对手的帮手午火，有没有压帮手、助对手", "status": "不成立", "status_kind": "unlikely",
+       "condition": {"plain": "它自己被月克又落绝地，还是静爻——压不了帮手，也助不了对手。", "raw": "临午日但亥月受克、临绝，且静——不能压制原神，也不能助长忌神。"}}
+    ],
+    "shiyong": {
+      "relation": "世用同爻（你和事情的关键是同一爻）",
+      "lines": [
+        {"plain": "你和事情的关键落在同一爻：正当季、有根，不轮空也没被冲垮。", "raw": "世爻与主用神同为三爻己亥水，合看同一爻的旺衰：临亥月当令，旺而有根，不空不破。"},
+        {"plain": "应位的戌土理论上克你，但它不得时令又没动作，克而无力。", "raw": "上爻应位戌土在五行上克世用，但月休得日生、静而未逢日冲，克而无力。"},
+        {"plain": "初爻卯木受你所生，是你的力气往外流的方向；它正轮空，泄多少要等出空再看。", "raw": "初爻卯木受亥水所生，为世用向外泄气方向，卯木旬空，泄力待出空再定。"}
+      ],
+      "takeaway": "你和事情的关键是一体、又正当季——这是本卦说用神旺的主要理由。"
+    }
+  },
+  "glossary": [
+    {"term": "用神", "plain": "要看的对象、事情的关键"},
+    {"term": "原神", "plain": "帮手"},
+    {"term": "忌神", "plain": "对手"},
+    {"term": "仇神", "plain": "对手的帮手"},
+    {"term": "世爻", "plain": "你自己"},
+    {"term": "应爻", "plain": "对方／那件事"},
+    {"term": "临月", "plain": "正当季"},
+    {"term": "休囚", "plain": "不得时令、没力气"},
+    {"term": "旬空", "plain": "轮空（这旬使不上劲，出空再算）"},
+    {"term": "明动 ○", "plain": "自己动起来"},
+    {"term": "动克变", "plain": "动爻克自己变出来的爻"},
+    {"term": "持世", "plain": "用神和你落在同一爻"},
+    {"term": "有名无实", "plain": "说法在、力气不在，不算数"}
+  ],
+  "source": "示例数据：Jingfang-v5 reading-log 20261128-1030（本天火同人 · 变天山遁，亥月丙午日，move_mask=1）",
+  "disclaimer": "本页为白话解读版，按《增删卜易》体例的五级作用分析改写，仅供参考；应期与结局判断以看板总断为准。"
+}
+</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const R = JSON.parse(byId("report-data").textContent);
+const esc = s => String(s ?? "");
+const dash = '<span class="dash">—</span>';
+
+function forceBadge(value, note) {
+  if (!value) return dash;
+  const n = note ? `<small>（${esc(note)}）</small>` : "";
+  return `<span class="force" data-f="${esc(value)}">${esc(value)}${n}</span>`;
+}
+
+/* 文本条目：字符串原样显示；{plain, raw} 白话为主、术语原文小字附后 */
+const lineHtml = l => {
+  if (typeof l === "string") return `<li>${esc(l)}</li>`;
+  if (!l) return `<li>${dash}</li>`;
+  const raw = l.raw ? `<span class="raw">原文：${esc(l.raw)}</span>` : "";
+  return `<li>${esc(l.plain || "")}${raw}</li>`;
+};
+const condHtml = c => {
+  if (typeof c === "string" || !c) return esc(c || "");
+  const raw = c.raw ? `<span class="raw">原文：${esc(c.raw)}</span>` : "";
+  return `${esc(c.plain || "")}${raw}`;
+};
+
+/* hero：本卦 → 变卦 */
+function identity(name, id, type, polarity, moving) {
+  const symbol = [...polarity].reverse().map((p, i) => {
+    const pos = polarity.length - i;
+    const hot = moving && moving.includes(pos) ? " hot" : "";
+    return `<i class="bar ${p === "阴" ? "yin" : ""}${hot}" aria-hidden="true"></i>`;
+  }).join("");
+  return `<div class="identity"><div class="symbol" aria-hidden="true">${symbol}</div><div>
+    <small>${type} · 第 ${String(id).padStart(2, "0")} 卦</small><h1>${esc(name)}</h1></div></div>`;
+}
+(function renderHero() {
+  const c = R.chart || {};
+  if (!c.base) { byId("hero").innerHTML = `<div class="identity"><div><small>本卦</small><h1>${esc(R.baseName)}</h1><p>变卦 ${esc(R.changedName || "—")}</p></div></div>`; return; }
+  const changed = c.changed
+    ? `<span class="arrow" aria-hidden="true">➜</span>` + identity(R.changedName, R.changedId, "变卦", c.changed.polarity, null)
+    : "";
+  byId("hero").innerHTML = identity(R.baseName, R.baseId, "本卦", c.base.polarity, c.base.moving) + changed;
+})();
+
+/* 占头 */
+byId("question").textContent = R.question || "—";
+byId("month").textContent = R.month || "—";
+byId("day").textContent = R.day || "—";
+byId("primary").textContent = R.primary || "—";
+
+/* 折叠交互：默认折叠的区块/条目，点击提示或标题切换 */
+function bindCollapse(scope) {
+  scope.querySelectorAll("[data-collapse-toggle]").forEach(btn => {
+    if (btn.dataset.bound) return;
+    btn.dataset.bound = "1";
+    btn.addEventListener("click", () => {
+      const open = btn.getAttribute("aria-expanded") === "true";
+      const detail = byId(btn.getAttribute("aria-controls"));
+      if (!detail) return;
+      btn.setAttribute("aria-expanded", String(!open));
+      detail.hidden = open;
+      const host = btn.closest("[data-collapsible]");
+      if (host) host.classList.toggle("expanded", !open);
+      const hint = btn.querySelector(".toggle-hint");
+      if (hint) hint.textContent = open ? (hint.dataset.open || "展开详情") : (hint.dataset.close || "收起详情");
+    });
+  });
+}
+
+/* 六爻判断表（默认整表折叠，内容照常渲染） */
+(function renderJudge() {
+  const t = R.judgeTable || {};
+  const rows = [...(t.rows || [])].sort((a, b) => (b.pos || 0) - (a.pos || 0));
+  const tbl = byId("judge-table");
+  if (!rows.length) { tbl.innerHTML = `<tbody><tr><td>判断表资料待核。</td></tr></tbody>`; return; }
+  const attrCell = attrs => {
+    if (!attrs || attrs === "—") return dash;
+    return attrs.split("·").map(part =>
+      `<span class="badge ${["用神", "原神", "忌神", "仇神"].includes(part) ? "role" : ""}">${esc(part)}</span>`
+    ).join(" ");
+  };
+  const moveCell = k => {
+    if (k === "明动") return '<span class="mv">○ 明动</span>';
+    if (k === "暗动") return '<span class="mv dark">● 暗动</span>';
+    return esc(k || "—");
+  };
+  const textCell = (v, wrap) => {
+    if (!v || v === "—") return `<td${wrap ? ' class="wrap"' : ""}>${dash}</td>`;
+    const html = esc(v).replace(/(退神|化破|化墓|化绝|月破|日破)/g, '<span class="badge warn">$1</span>');
+    return `<td${wrap ? ' class="wrap"' : ""}>${html}</td>`;
+  };
+  const body = rows.map(r => {
+    const voidTd = (r.void || "").startsWith("空")
+      ? `<td class="void-cell">${esc(r.void)}</td>` : textCell(r.void);
+    return `<tr${r.key ? ` data-key="${esc(r.key)}"` : ""}${r.shi ? ' data-shi="1"' : ""}>
+      <th scope="row" class="pos"><b>${esc(r.pos_label)}</b><i>${esc(r.line_title)}</i></th>
+      <td>${moveCell(r.move_kind)}</td>
+      <td>${esc(r.relative || "—")}</td>
+      <td style="white-space:nowrap">${esc(r.stem_branch_element || "—")}</td>
+      <td style="white-space:nowrap">${attrCell(r.attrs)}</td>
+      ${textCell(r.month_effect, true)}
+      ${textCell(r.day_effect, true)}
+      ${voidTd}
+      ${textCell(r.change, true)}
+      ${textCell(r.clash, true)}
+      ${textCell(r.state, true)}
+      <td style="white-space:nowrap">${forceBadge(r.force, r.force_note)}</td>
+    </tr>`;
+  }).join("");
+  tbl.innerHTML = `<thead><tr>
+      <th>爻位</th><th>对象<small>动 / 静</small></th><th>六亲</th><th>地支五行</th>
+      <th>属性<small>用/原/忌/仇/世/应</small></th><th>月建影响<small>做了什么</small></th>
+      <th>日辰影响<small>做了什么</small></th><th>旬空</th><th>动变情况</th>
+      <th>冲合·墓绝</th><th>当前状态</th><th>力度评估</th>
+    </tr></thead><tbody>${body}</tbody>`;
+})();
+
+/* ① 日月建 */
+const MINOR_FORCES = ["无力", "有名无实"];
+const isMinorRiyue = it => it.minor === true || (it.minor == null && MINOR_FORCES.includes(it.force));
+(function renderRiyue() {
+  const root = byId("riyue-items");
+  const items = (R.sections.riyue || []);
+  if (!items.length) { root.innerHTML = `<div class="item"><div class="item-h"><span class="tag">待核</span></div><div class="item-detail"><ul><li>日月建资料未齐。</li></ul></div></div>`; return; }
+  root.innerHTML = items.map((it, i) => {
+    const minor = isMinorRiyue(it);
+    const headInner = `
+        <span class="tag">${esc(it.tag)}</span>
+        <span class="obj">${esc(it.object)}</span>
+        ${forceBadge(it.force, it.force_note)}
+        ${minor ? '<span class="chev" aria-hidden="true"></span><span class="toggle-hint" data-open="展开详情" data-close="收起详情">展开详情</span>' : ""}`;
+    const head = minor
+      ? `<button type="button" class="item-h item-toggle" data-collapse-toggle aria-expanded="false" aria-controls="riyue-detail-${i}" aria-label="${esc(it.tag)}：${esc(it.object)}，${esc(it.force || "待核")}，点击展开详情">${headInner}</button>`
+      : `<div class="item-h">${headInner}</div>`;
+    return `<div class="item${minor ? " minor" : ""}"${minor ? " data-collapsible" : ""} data-key="${esc(it.key || "")}">
+      ${head}
+      <div class="item-detail" id="riyue-detail-${i}"${minor ? " hidden" : ""}><ul>${(it.lines || []).map(lineHtml).join("")}</ul></div>
+    </div>`;
+  }).join("");
+})();
+
+/* ② 变爻回头 */
+(function renderHuitou() {
+  const t = R.sections.huitou || {};
+  const rows = t.rows || [];
+  const tbl = byId("huitou-table");
+  if (!rows.length) { tbl.innerHTML = `<tbody><tr><td>${esc(t.empty || "不适用。")}</td></tr></tbody>`; return; }
+  const warn = s => esc(s).replace(/(退神|化破|回头克|化墓|化绝|化空)/g, '<span class="badge warn">$1</span>');
+  tbl.innerHTML = `<thead><tr><th>动爻</th><th>变爻</th><th>本位作用</th><th>细目</th><th>对该动爻的结论</th></tr></thead>
+    <tbody>${rows.map(r => `<tr><td>${esc(r.dong)}</td><td>${esc(r.bian)}</td><td>${warn(r.effect)}</td><td>${warn(r.detail)}</td><td>${esc(r.result)}</td></tr>`).join("")}</tbody>`;
+})();
+
+/* ③ 动爻对焦点 */
+(function renderDongyao() {
+  const t = R.sections.dongyao || {};
+  const rows = t.rows || [];
+  const tbl = byId("dongyao-table");
+  if (!rows.length) { tbl.innerHTML = `<tbody><tr><td>${esc(t.empty || "不适用。")}</td></tr></tbody>`; return; }
+  const kindTag = k => k === "明动" ? '<span class="mv">○ 明动</span>' : k === "暗动" ? '<span class="mv dark">● 暗动</span>' : esc(k || "—");
+  const statusTag = (s, k) => `<span class="layer-status ${esc(k || "")}">${esc(s || "—")}</span>`;
+  tbl.innerHTML = `<thead><tr><th>动爻</th><th>动静</th><th>→ 焦点</th><th>作用</th><th>链条</th></tr></thead>
+    <tbody>${rows.map(r => `<tr><td>${esc(r.actor)}</td><td>${kindTag(r.kind)}</td><td>${esc(r.target)}</td><td>${esc(r.effect)}</td><td>${statusTag(r.status, r.status_kind)}</td></tr>`).join("")}</tbody>`;
+})();
+
+/* ④ 原忌仇实效 */
+const isMinorYuanjichou = l => l.minor === true || (l.minor == null && l.status_kind === "unlikely");
+(function renderYuanjichou() {
+  const list = byId("yuanjichou-layers");
+  const layers = R.sections.yuanjichou || [];
+  if (!layers.length) { list.innerHTML = `<li><span class="layer-status">待核</span><div><strong>原忌仇实效</strong><span class="layer-condition">证据未齐。</span></div></li>`; return; }
+  list.innerHTML = layers.map((l, i) => {
+    const minor = isMinorYuanjichou(l);
+    const body = minor
+      ? `<button type="button" class="layer-toggle" data-collapse-toggle aria-expanded="false" aria-controls="yjc-detail-${i}" aria-label="${esc(l.name)}，${esc(l.status || "待核")}，点击展开依据">
+          <strong>${esc(l.name)}</strong><span class="chev" aria-hidden="true"></span><span class="toggle-hint" data-open="展开依据" data-close="收起依据">展开依据</span>
+        </button>
+        <span class="layer-condition" id="yjc-detail-${i}" hidden>${condHtml(l.condition)}</span>`
+      : `<strong>${esc(l.name)}</strong><span class="layer-condition" id="yjc-detail-${i}">${condHtml(l.condition)}</span>`;
+    return `<li${minor ? ' class="minor" data-collapsible' : ""}><span class="layer-status ${esc(l.status_kind || "")}">${esc(l.status || "待核")}</span>
+      <div>${body}</div></li>`;
+  }).join("");
+})();
+
+/* ⑤ 世用关系 */
+(function renderShiyong() {
+  const s = R.sections.shiyong || {};
+  const card = byId("shiyong-card");
+  if (!s.lines || !s.lines.length) { card.innerHTML = `<p class="muted">世用关系待核。</p>`; return; }
+  card.innerHTML = `${s.relation ? `<span class="relation">${esc(s.relation)}</span>` : ""}
+    <ul>${s.lines.map(lineHtml).join("")}</ul>
+    ${s.takeaway ? `<p class="takeaway">${esc(s.takeaway)}</p>` : ""}`;
+})();
+
+/* 术语小词典 */
+(function renderGlossary() {
+  const block = byId("glossary-block");
+  const list = byId("glossary-list");
+  const items = R.glossary || [];
+  if (!items.length) { block.hidden = true; return; }
+  list.innerHTML = items.map(g => `<li><b>${esc(g.term)}</b><span>${esc(g.plain)}</span></li>`).join("");
+})();
+
+/* 统一绑定所有折叠控件（判断表 + 低影响条目） */
+bindCollapse(document);
+
+byId("source").textContent = R.source || "";
+byId("disclaimer").textContent = R.disclaimer || "";
+</script>
+</body>
+</html>

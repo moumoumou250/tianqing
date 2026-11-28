@@ -180,8 +180,7 @@ def check_fixed(board: Board, db):
         }.items():
             require(row[key] == expected or (not expected and row[key] == "—"), f"{row['爻位']}「{key}」不符")
         change = line["change_note"] or "—"
-        require(row["动变情况"] == change or (change != "—" and row["动变情况"].startswith(change + "；")),
-                f"{row['爻位']}动变与固定盘不符")
+        require(row["动变情况"] == change, f"{row['爻位']}动变须与开案固定盘一致，后步不得追加")
     return report
 
 
@@ -298,9 +297,12 @@ def check_calendar(board: Board, db) -> tuple[dict, list[str]]:
         identity = row["爻身份"]
         focus = board.focus
         is_primary = focus.get("status") == "confirmed" and focus.get("kind") == "base" and focus.get("position") == pos
-        require(bool(identity) and ("主用神" in identity) == is_primary, f"{place}爻身份与主用神记录不符")
+        require(identity in {"—", "主用神", "用神候选"}, f"{place}爻身份只能是 —／主用神／用神候选")
+        require((identity == "主用神") == is_primary, f"{place}爻身份与主用神记录不符")
         if row["属性（用/原/忌/仇）"] == "用" and not is_primary:
-            require("用神候选" in identity, f"{place}须保留用神候选身份")
+            require(identity == "用神候选", f"{place}须填用神候选")
+        if row["属性（用/原/忌/仇）"] != "用":
+            require(identity == "—", f"{place}非用神六亲，爻身份应填 —")
     reasons = []
     for key in "AB":
         if any("待核" in cell for row in board.appendix(key) for cell in row):
@@ -316,9 +318,6 @@ def check_calendar(board: Board, db) -> tuple[dict, list[str]]:
 
 def check_motion(board: Board, db, report, calendar: dict) -> list[str]:
     hidden = hidden_spirits(board, db)
-    spirits = {int(row["position"]): row["spirit"] for row in query(
-        db, "SELECT position, spirit FROM liushen WHERE day_stem = ?", calendar.get("stem"),
-    )}
     active = set(board.moves)
     clashes = set()
     reasons = []
@@ -330,8 +329,6 @@ def check_motion(board: Board, db, report, calendar: dict) -> list[str]:
         ghost = hidden.get(pos)
         expected = "—" if ghost is None else "".join(ghost[k] for k in ("stem", "branch", "element", "relative"))
         require(row["伏神"] == expected, f"{place}伏神摘要与固定盘不符")
-        require(row["阴/阳动"] == (line["polarity"] + "动" if moving else "—"), f"{place}阴阳动与固定盘不符")
-        require(row["六神"] == spirits.get(pos, "待核"), f"{place}六神与日干不符")
         status = row["暗动"]
         allowed = {"—"} if moving else {"否", "日冲暗动", "待核"}
         require(status in allowed, f"{place}暗动状态无效")
@@ -359,10 +356,9 @@ def check_motion(board: Board, db, report, calendar: dict) -> list[str]:
         require(len(positions) == len(expected) and set(positions) == expected, f"附录 {key} 爻位缺漏、重复或与本盘不符")
         for pos, entry in zip(positions, rows):
             if key == "D":
-                main = board.rows[pos]
                 expected_source = "明动" if pos in board.moves else "暗动"
-                expected_evidence = [main[col] for col in ("月令旺衰", "月建影响", "日辰影响", "旬空")]
-                require(entry[1:] == [expected_source, *expected_evidence], f"附录 D 的{main['爻位']}日月证据与主表不符")
+                require(len(entry) >= 2 and entry[1] == expected_source,
+                        f"附录 D 的{board.rows[pos]['爻位']}来源须为{expected_source}（日月读主表）")
             if key in {"E", "H"}:
                 change = report.changes[pos]
                 target = entry[1].replace("·", "").replace(" ", "")
@@ -377,8 +373,6 @@ def check_motion(board: Board, db, report, calendar: dict) -> list[str]:
     for key in "FGIJ":
         if any("待核" in cell for row in board.appendix(key, allow_empty=key != "J") for cell in row):
             reasons.append(f"附录 {key} 有待核证据")
-    if not spirits:
-        reasons.append("日干未定，六神待核")
     return reasons
 
 
